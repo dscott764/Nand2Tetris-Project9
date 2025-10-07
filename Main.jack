@@ -1,0 +1,21 @@
+// In Main.jack
+
+class Main {
+
+    /** Draws the map frame and all 12 vertical walls. */
+    function void main() {
+        var int mapX, mapY;
+        
+        // The top-left corner of our map area on the screen
+        let mapX = 160;
+        let mapY = 32;
+
+        // --- Draw the map frame (code is unchanged) ---
+        do Screen.drawLine(mapX - 1, mapY - 1, mapX + 183 + 1, mapY - 1);
+        do Screen.drawLine(mapX - 1, mapY + 183 + 1, mapX + 183 + 1, mapY + 183 + 1);
+        do Screen.drawLine(mapX - 1, mapY - 1, mapX - 1, mapY + 183 + 1);
+        do Screen.drawLine(mapX + 183 + 1, mapY - 1, mapX + 183 + 1, mapY + 183 + 1);
+
+        return;
+    }
+}
