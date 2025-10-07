@@ -1,0 +1,55 @@
+// A class to handle drawing the dungeon map.
+class Dungeon {
+
+    /** Draws a single 71-pixel tall vertical wall segment. */
+    function void drawVerticalWall(int x, int y) {
+        // Draws a 71-pixel tall line with a 5px horizontal offset.
+        do Screen.drawLine(x + 5, y, x + 5, y + 70);
+        return;
+    }
+
+    /** Draws all 12 vertical walls for the 3x3 grid. */
+    function void drawVerticalWalls(int mapX, int mapY) {
+        var int i, j; // i = column, j = row
+
+        let i = 0;
+        while (i < 4) { // 4 columns of vertical walls
+            let j = 0;
+            while (j < 3) { // 3 rows of cells
+                // The y-offset increases by 60 for each overlapping row.
+                do Dungeon.drawVerticalWall(mapX + (i * 60), mapY + (j * 60));
+                let j = j + 1;
+            }
+            let i = i + 1;
+        }
+        return;
+    }
+
+    /** Draws a single 71-pixel wide horizontal wall segment.
+     * x, y: The top-left corner of the 71x11 wall rectangle.
+     */
+    function void drawHorizontalWall(int x, int y) {
+        // The wall is a horizontal line at the 6th pixel (index 5)
+        // that spans the full 71-pixel width.
+        do Screen.drawLine(x, y + 5, x + 70, y + 5);
+        return;
+    }
+
+    /** Draws all 12 horizontal walls for the 3x3 grid. */
+    function void drawHorizontalWalls(int mapX, int mapY) {
+        var int i, j; // i = column, j = row
+
+        let j = 0;
+        while (j < 4) { // 4 rows of horizontal walls
+            let i = 0;
+            while (i < 3) { // 3 columns of cells
+                // The x-offset increases by 60 for each column.
+                // The y-offset increases by 60 for each overlapping row.
+                do Dungeon.drawHorizontalWall(mapX + (i * 60), mapY + (j * 60));
+                let i = i + 1;
+            }
+            let j = j + 1;
+        }
+        return;
+    }
+}
