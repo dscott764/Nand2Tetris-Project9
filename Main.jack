@@ -2,10 +2,16 @@ class Main {
 
     function void main() {
         var int mapX, mapY;
+	var int playerX, playerY;
         
         // Center the 191x191 map area
         let mapX = (512 - 191) / 2; // Approx 160
         let mapY = (256 - 191) / 2; // Approx 32
+
+        // Calculate the player's absolute screen coordinates
+        // The player is at (85, 83) relative to the map's origin
+        let playerX = mapX + 86;
+        let playerY = mapY + 84;
 
         // Set constants
         do Dungeon.setWallOffset(5);
@@ -20,6 +26,9 @@ class Main {
         // --- Draw all walls ---
         do Dungeon.drawVerticalWalls(mapX, mapY);
         do Dungeon.drawHorizontalWalls(mapX, mapY);
+
+	// Draw the player
+	do Player.draw(playerX, playerY);
         
         return;
     }
