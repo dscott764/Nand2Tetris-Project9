@@ -1,7 +1,32 @@
 // A class to handle drawing the dungeon map.
 class Dungeon {
+    static int wallOffset;
+    static int wallLength;
+
+    function void setWallOffset(int offset) {
+        let wallOffset = offset;
+        return;
+    }
+
+    function int getWallOffset() {
+        return wallOffset;
+    }
+
+    function void setWallLength(int length) {
+        let wallLength = length;
+        return;
+    }
+
+    function int getWallLength() {
+        return wallLength;
+    }
+
     function void drawVerticalWall(int x, int y) {
-        do Screen.drawLine(x + 5, y + 5, x + 5, y + 65);
+        var int xOffset, yStart, yEnd;
+        let xOffset = x + wallOffset;
+        let yStart = y + wallOffset;
+        let yEnd = yStart + wallLength;
+        do Screen.drawLine(xOffset, yStart, xOffset, yEnd);
         return;
     }
 
@@ -14,7 +39,7 @@ class Dungeon {
             let j = 0;
             while (j < 3) { // 3 rows of cells
                 // The y-offset increases by 60 for each overlapping row.
-                do Dungeon.drawVerticalWall(mapX + (i * 60), mapY + (j * 60));
+                do Dungeon.drawVerticalWall(mapX + (i * wallLength), mapY + (j * wallLength));
                 let j = j + 1;
             }
             let i = i + 1;
@@ -23,7 +48,11 @@ class Dungeon {
     }
 
     function void drawHorizontalWall(int x, int y) {
-        do Screen.drawLine(x + 5, y + 5, x + 65, y + 5);
+        var int xStart, xEnd, yOffset;
+        let yOffset = y + wallOffset;
+        let xStart = x + wallOffset;
+        let xEnd = xStart + wallLength;
+        do Screen.drawLine(xStart, yOffset, xEnd, yOffset);
         return;
     }
 
@@ -37,7 +66,7 @@ class Dungeon {
             while (i < 3) { // 3 columns of cells
                 // The x-offset increases by 60 for each column.
                 // The y-offset increases by 60 for each overlapping row.
-                do Dungeon.drawHorizontalWall(mapX + (i * 60), mapY + (j * 60));
+                do Dungeon.drawHorizontalWall(mapX + (i * wallLength), mapY + (j * wallLength));
                 let i = i + 1;
             }
             let j = j + 1;

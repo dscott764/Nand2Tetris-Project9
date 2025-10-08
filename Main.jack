@@ -7,6 +7,10 @@ class Main {
         let mapX = (512 - 191) / 2; // Approx 160
         let mapY = (256 - 191) / 2; // Approx 32
 
+        // Set constants
+        do Dungeon.setWallOffset(5);
+        do Dungeon.setWallLength(60);
+
         // --- Draw the 191x191 map frame ---
         do Screen.drawLine(mapX - 1, mapY - 1, mapX + 191, mapY - 1);
         do Screen.drawLine(mapX - 1, mapY + 191, mapX + 191, mapY + 191);
