@@ -1,10 +1,7 @@
 // A class to handle drawing the dungeon map.
 class Dungeon {
-
-    /** Draws a single 71-pixel tall vertical wall segment. */
     function void drawVerticalWall(int x, int y) {
-        // Draws a 71-pixel tall line with a 5px horizontal offset.
-        do Screen.drawLine(x + 5, y, x + 5, y + 70);
+        do Screen.drawLine(x + 5, y + 5, x + 5, y + 65);
         return;
     }
 
@@ -25,13 +22,8 @@ class Dungeon {
         return;
     }
 
-    /** Draws a single 71-pixel wide horizontal wall segment.
-     * x, y: The top-left corner of the 71x11 wall rectangle.
-     */
     function void drawHorizontalWall(int x, int y) {
-        // The wall is a horizontal line at the 6th pixel (index 5)
-        // that spans the full 71-pixel width.
-        do Screen.drawLine(x, y + 5, x + 70, y + 5);
+        do Screen.drawLine(x + 5, y + 5, x + 65, y + 5);
         return;
     }
 
