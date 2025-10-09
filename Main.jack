@@ -1,45 +1,85 @@
 class Main {
-
     function void main() {
+        var GameMap gameMap;
+        var int playerCellX, playerCellY;
+        var boolean gameRunning;
+        var boolean hasMoved;
+        var char key;
         var int mapX, mapY;
-	var int playerX, playerY;
-        
-	// Game State Variables
-	var GameMap gameMap;
-	var int mapOffsetX, mapOffsetY;	// Top-left corner of the "camera"
 
-        // Center the 191x191 map area
-        let mapX = (512 - 191) / 2; // Approx 160
-        let mapY = (256 - 191) / 2; // Approx 32
+        // --- Initialization ---
+        let mapX = (512 - 191) / 2;
+        let mapY = (256 - 191) / 2;
 
-        // Calculate the player's absolute screen coordinates
-        // The player is at (85, 83) relative to the map's origin
-        let playerX = mapX + 85;
-        let playerY = mapY + 83;
+        let gameMap = GameMap.new();
+        let playerCellX = 1;
+        let playerCellY = 1;
+        let gameRunning = true;
+        let hasMoved = true; // Draw the first frame immediately
 
-	let gameMap = GameMap.new();	// Create and initialize the map
-	let mapOffsetX = 0;		// Start camera at the top-left (0, 0)
-	let mapOffsetY = 0;
-
-        // Set constants
+        // --- Set static properties once ---
         do Dungeon.setWallOffset(5);
         do Dungeon.setWallLength(60);
 
-        // --- Draw the 191x191 map frame ---
-        do Screen.drawLine(mapX - 1, mapY - 1, mapX + 191, mapY - 1);
-        do Screen.drawLine(mapX - 1, mapY + 191, mapX + 191, mapY + 191);
-        do Screen.drawLine(mapX - 1, mapY - 1, mapX - 1, mapY + 191);
-        do Screen.drawLine(mapX + 191, mapY - 1, mapX + 191, mapY + 191);
+        // --- Title Screen ---
+        do Output.moveCursor(10, 20); // Position text near the center
+        do Output.printString("Press the up arrow to start");
         
-        // --- Draw all walls ---
-        do Dungeon.drawVerticalWalls(mapX, mapY, gameMap, mapOffsetX, mapOffsetY);
-        do Dungeon.drawHorizontalWalls(mapX, mapY, gameMap, mapOffsetX, mapOffsetY);
+        let key = 0;
+        // Wait specifically for the UP arrow key (131) to be pressed
+        while (~(key = 131)) {
+            let key = Keyboard.keyPressed();
+        }
+        
+        // --- Draw Initial Scene ---
+        do Screen.clearScreen(); // Clear the starting message
+        do Main.redrawMap(gameMap, playerCellX, playerCellY, mapX, mapY);
+        do Player.draw(mapX + 85, mapY + 83);       
 
-	// Draw the player
-	do Player.draw(playerX, playerY);
+        // --- Main Game Loop ---
+        while (gameRunning) {
+            while (key = 0) {
+                let key = Keyboard.keyPressed();
+            }
 
-	// Cleanup
-	do gameMap.dispose();
+            if (key = 130) { if (playerCellX > 0) { let playerCellX = playerCellX - 1; let hasMoved = true; } } // LEFT
+            if (key = 132) { if (playerCellX < 3) { let playerCellX = playerCellX + 1; let hasMoved = true; } } // RIGHT
+            if (key = 131) { if (playerCellY > 0) { let playerCellY = playerCellY - 1; let hasMoved = true; } } // UP
+            if (key = 133) { if (playerCellY < 3) { let playerCellY = playerCellY + 1; let hasMoved = true; } } // DOWN
+            if (key = 113) { let gameRunning = false; } // 'q' for quit
+
+            if (hasMoved) {
+                // First, redraw the underlying map
+                do Main.redrawMap(gameMap, playerCellX, playerCellY, mapX, mapY);
+                
+                // Then, redraw the player sprite on top
+                do Player.draw(mapX + 85, mapY + 83); 
+
+                let hasMoved = false;
+            }
+
+            while (~(key = 0)) {
+                let key = Keyboard.keyPressed();
+            }
+        }
+        
+        do gameMap.dispose();
+        return;
+    }
+
+    /** Clears the viewport and redraws the map walls based on player position. */
+    function void redrawMap(GameMap map, int pCellX, int pCellY, int mapX, int mapY) {
+        var int mapOffsetX, mapOffsetY;
+        
+        let mapOffsetX = pCellX - 1;
+        let mapOffsetY = pCellY - 1;
+
+        do Screen.setColor(false);
+        do Screen.drawRectangle(mapX, mapY, mapX + 191, mapY + 191);
+        do Screen.setColor(true);
+
+        do Dungeon.drawVerticalWalls(mapX, mapY, map, mapOffsetX, mapOffsetY);
+        do Dungeon.drawHorizontalWalls(mapX, mapY, map, mapOffsetX, mapOffsetY);
 
         return;
     }
