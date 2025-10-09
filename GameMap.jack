@@ -1,0 +1,81 @@
+// Represents the complete 4x4 dungeon map data.
+class GameMap {
+    // A 4x4 grid has 4 rows of cells and 5 columns of vertical walls.
+    field Array verticalWalls;   // A 4x5 array (4 rows, 5 cols)
+
+    // A 4x4 grid has 5 rows of horizontal walls and 4 columns of cells.
+    field Array horizontalWalls; // A 5x4 array (5 rows, 4 cols)
+
+    // Constructor: Allocates memory for the map arrays.
+    constructor GameMap new() {
+        let verticalWalls = Array.new(20);   // 4 rows * 5 columns = 20
+        let horizontalWalls = Array.new(20); // 5 rows * 4 columns = 20
+        do init();
+        return this;
+    }
+
+    // Initializes the map with a simple maze layout.
+    method void init() {
+        var int x, y;
+        
+        // Initialize all 4x5 vertical walls
+        let y = 0;
+        while(y < 4) { // 4 rows
+            let x = 0;
+            while(x < 5) { // 5 columns
+                do setVerticalWall(x, y, true);
+                let x = x + 1;
+            }
+            let y = y + 1;
+        }
+
+        // Initialize all 5x4 horizontal walls
+        let y = 0;
+        while(y < 5) { // 5 rows
+            let x = 0;
+            while(x < 4) { // 4 columns
+                do setHorizontalWall(x, y, true);
+                let x = x + 1;
+            }
+            let y = y + 1;
+        }
+
+        // Now, poke some holes to make a path (these coordinates are still valid)
+        do setHorizontalWall(0, 1, false);
+        do setHorizontalWall(1, 1, false);
+        do setHorizontalWall(2, 1, false);
+        do setVerticalWall(3, 1, false);
+        do setHorizontalWall(2, 2, false);
+
+        return;
+    }
+
+    // Dispose method for memory management.
+    method void dispose() {
+        do Memory.deAlloc(verticalWalls);
+        do Memory.deAlloc(horizontalWalls);
+        return;
+    }
+
+    // --- Getter and Setter methods for wall data ---
+
+    method void setVerticalWall(int x, int y, boolean value) {
+        // Index for a 4x5 grid (width = 5)
+        let verticalWalls[(y * 5) + x] = value;
+        return;
+    }
+
+    method boolean getVerticalWall(int x, int y) {
+        return verticalWalls[(y * 5) + x];
+    }
+
+    method void setHorizontalWall(int x, int y, boolean value) {
+        // Index for a 5x4 grid (width = 4)
+        let horizontalWalls[(y * 4) + x] = value;
+        return;
+    }
+
+    method boolean getHorizontalWall(int x, int y) {
+        return horizontalWalls[(y * 4) + x];
+    }
+}

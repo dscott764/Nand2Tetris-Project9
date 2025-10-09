@@ -1,0 +1,71 @@
+// A class for the player character.
+class Player {
+
+    /** * Draws the player sprite at the specified screen coordinates (top-left).
+     * This version handles a sprite that is wider than 16 pixels.
+     */
+    function void draw(int x, int y) {
+        var int memAddress, memAddressCol2;
+
+        // Calculate the memory address for the first (left) 16-pixel column.
+        let memAddress = 16384 + (y * 32) + (x / 16);
+        // Calculate the address for the second (right) 16-pixel column.
+        let memAddressCol2 = memAddress + 1;
+
+        // --- Column 0 (Left 16 pixels) ---
+        do Memory.poke(memAddress, 192);
+        do Memory.poke(memAddress + 32, 192);
+        do Memory.poke(memAddress + 64, 24768);
+        do Memory.poke(memAddress + 96, -3904);
+        do Memory.poke(memAddress + 128, -28480);
+        do Memory.poke(memAddress + 160, -28480);
+        do Memory.poke(memAddress + 192, -3904);
+        do Memory.poke(memAddress + 224, 24768);
+        do Memory.poke(memAddress + 256, -832);
+        do Memory.poke(memAddress + 288, -832);
+        do Memory.poke(memAddress + 320, 31936);
+        do Memory.poke(memAddress + 352, 15552);
+        do Memory.poke(memAddress + 384, 15552);
+        do Memory.poke(memAddress + 416, 16064);
+        do Memory.poke(memAddress + 448, 14272);
+        do Memory.poke(memAddress + 480, 13248);
+        do Memory.poke(memAddress + 512, 29120);
+        do Memory.poke(memAddress + 544, -3968);
+        do Memory.poke(memAddress + 576, -2048);
+        do Memory.poke(memAddress + 608, -2048);
+        do Memory.poke(memAddress + 640, -2048);
+        do Memory.poke(memAddress + 672, -1024);
+        do Memory.poke(memAddress + 704, -25600);
+        do Memory.poke(memAddress + 736, -25600);
+        do Memory.poke(memAddress + 768, -25600);
+        do Memory.poke(memAddress + 800, -25600);
+        do Memory.poke(memAddress + 832, -25600);
+        do Memory.poke(memAddress + 864, -25088);
+        do Memory.poke(memAddress + 896, -25088);
+
+        // --- Column 1 (Right 16 pixels) ---
+        do Memory.poke(memAddressCol2 + 256, 3);
+        do Memory.poke(memAddressCol2 + 288, 15);
+        do Memory.poke(memAddressCol2 + 320, 16);
+        do Memory.poke(memAddressCol2 + 352, 32);
+        do Memory.poke(memAddressCol2 + 384, 32);
+        do Memory.poke(memAddressCol2 + 416, 32);
+        do Memory.poke(memAddressCol2 + 448, 32);
+        do Memory.poke(memAddressCol2 + 480, 32);
+        do Memory.poke(memAddressCol2 + 512, 16);
+        do Memory.poke(memAddressCol2 + 544, 15);
+        do Memory.poke(memAddressCol2 + 576, 1);
+        do Memory.poke(memAddressCol2 + 608, 1);
+        do Memory.poke(memAddressCol2 + 640, 1);
+        do Memory.poke(memAddressCol2 + 672, 3);
+        do Memory.poke(memAddressCol2 + 704, 3);
+        do Memory.poke(memAddressCol2 + 736, 3);
+        do Memory.poke(memAddressCol2 + 768, 3);
+        do Memory.poke(memAddressCol2 + 800, 3);
+        do Memory.poke(memAddressCol2 + 832, 3);
+        do Memory.poke(memAddressCol2 + 864, 7);
+        do Memory.poke(memAddressCol2 + 896, 7);
+
+        return;
+    }
+}

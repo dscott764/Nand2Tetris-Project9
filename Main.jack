@@ -4,14 +4,22 @@ class Main {
         var int mapX, mapY;
 	var int playerX, playerY;
         
+	// Game State Variables
+	var GameMap gameMap;
+	var int mapOffsetX, mapOffsetY;	// Top-left corner of the "camera"
+
         // Center the 191x191 map area
         let mapX = (512 - 191) / 2; // Approx 160
         let mapY = (256 - 191) / 2; // Approx 32
 
         // Calculate the player's absolute screen coordinates
         // The player is at (85, 83) relative to the map's origin
-        let playerX = mapX + 86;
-        let playerY = mapY + 84;
+        let playerX = mapX + 85;
+        let playerY = mapY + 83;
+
+	let gameMap = GameMap.new();	// Create and initialize the map
+	let mapOffsetX = 0;		// Start camera at the top-left (0, 0)
+	let mapOffsetY = 0;
 
         // Set constants
         do Dungeon.setWallOffset(5);
@@ -24,12 +32,15 @@ class Main {
         do Screen.drawLine(mapX + 191, mapY - 1, mapX + 191, mapY + 191);
         
         // --- Draw all walls ---
-        do Dungeon.drawVerticalWalls(mapX, mapY);
-        do Dungeon.drawHorizontalWalls(mapX, mapY);
+        do Dungeon.drawVerticalWalls(mapX, mapY, gameMap, mapOffsetX, mapOffsetY);
+        do Dungeon.drawHorizontalWalls(mapX, mapY, gameMap, mapOffsetX, mapOffsetY);
 
 	// Draw the player
 	do Player.draw(playerX, playerY);
-        
+
+	// Cleanup
+	do gameMap.dispose();
+
         return;
     }
 }
