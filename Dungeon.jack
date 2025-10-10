@@ -30,7 +30,6 @@ class Dungeon {
         return;
     }
 
-    /** Draws the 4 columns of vertical walls for the viewport. */
     function void drawVerticalWalls(int mapX, int mapY, GameMap map, int offsetX, int offsetY) {
         var int i, j; // i = column in viewport, j = row in viewport
 	var int wallMapX, wallMapY;
@@ -45,7 +44,7 @@ class Dungeon {
 
 		// Boundary Check
 		// Only draw if the wall is within the map
-                if (~(wallMapX < 0) & ~(wallMapX > 9) & ~(wallMapY < 0) & ~(wallMapY > 8)) {
+                if (~(wallMapX < 0) & ~(wallMapX > 9) & ~(wallMapY < 0) & ~(wallMapY > 9)) {
                     if (map.getVerticalWall(wallMapX, wallMapY)) {
                         do Dungeon.drawVerticalWall(mapX + (i * wallLength), mapY + (j * wallLength));
                     }
@@ -66,7 +65,6 @@ class Dungeon {
         return;
     }
 
-    /** Draws the 4 rows of horizontal walls for the viewport. */
     function void drawHorizontalWalls(int mapX, int mapY, GameMap map, int offsetX, int offsetY) {
         var int i, j; // i = column in viewport, j = row in viewport
 	var int wallMapX, wallMapY;
@@ -81,7 +79,7 @@ class Dungeon {
 
                 // Boundary Check
                 // Only draw if the wall is within the map
-                if (~(wallMapX < 0) & ~(wallMapX > 8) & ~(wallMapY < 0) & ~(wallMapY > 9)) {
+                if (~(wallMapX < 0) & ~(wallMapX > 8) & ~(wallMapY < 0) & ~(wallMapY > 10)) {
                     if (map.getHorizontalWall(wallMapX, wallMapY)) {
                         do Dungeon.drawHorizontalWall(mapX + (i * wallLength), mapY + (j * wallLength));
                     }

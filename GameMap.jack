@@ -1,12 +1,12 @@
 // Represents the complete 4x4 dungeon map data.
 class GameMap {
-    field Array verticalWalls;   // A 9x10 array (9 rows, 10 cols)
-    field Array horizontalWalls; // A 10x9 array (10 rows, 9 cols)
+    field Array verticalWalls;   // A 10x10 array (10 rows, 10 cols)
+    field Array horizontalWalls; // A 11x9 array (11 rows, 9 cols)
 
     // Constructor: Allocates memory for the map arrays.
     constructor GameMap new() {
-        let verticalWalls = Array.new(90);   // 9 rows * 10 columns = 90
-        let horizontalWalls = Array.new(90); // 10 rows * 9 columns = 90
+        let verticalWalls = Array.new(100);   // 10 rows * 10 columns
+        let horizontalWalls = Array.new(99); // 11 rows * 9 columns
         do init();
         return this;
     }
@@ -15,22 +15,26 @@ class GameMap {
     method void init() {
         var int x, y;
 
-        // Use nested loops to create all 10x9 horizontal walls
+        // Initialize all horizontal walls
+	// The grid is 9 columns wide (x from 0-8) and 11 rows high (y from 0-10)
+	// However, the exit row doesn't have a wall
         let y = 0;
-        while(y < 10) { // 10 rows of horizontal walls (0-9)
+        while(y < 10) {
             let x = 0;
-            while(x < 9) { // 9 columns of horizontal walls (0-8)
+            while(x < 9) {
                 do setHorizontalWall(x, y, true);
                 let x = x + 1;
             }
             let y = y + 1;
         }
 
-        // Use nested loops to create all 9x10 vertical walls
+        // Initialize all vertical walls
+	// The grid is 10 columns wide (x from 0-9) and 10 rows high (y from 0-9)
+	// However, the exit row doesn't have vertical walls
         let y = 0;
-        while(y < 9) { // 9 rows of vertical walls (0-8)
+        while(y < 9) {
             let x = 0;
-            while(x < 10) { // 10 columns of vertical walls (0-9)
+            while(x < 10) {
                 do setVerticalWall(x, y, true);
                 let x = x + 1;
             }
@@ -78,6 +82,7 @@ class GameMap {
         do setHorizontalWall(6, 8, false);
         do setHorizontalWall(7, 8, false);
         do setHorizontalWall(8, 8, false);
+	do setHorizontalWall(4, 9, false);
 
         do setVerticalWall(1, 0, false);
         do setVerticalWall(1, 1, false);
