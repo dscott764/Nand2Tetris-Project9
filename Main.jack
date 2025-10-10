@@ -43,9 +43,9 @@ class Main {
             }
 
             if (key = 130) { if (playerCellX > 0) { let playerCellX = playerCellX - 1; let hasMoved = true; } } // LEFT
-            if (key = 132) { if (playerCellX < 3) { let playerCellX = playerCellX + 1; let hasMoved = true; } } // RIGHT
+            if (key = 132) { if (playerCellX < 8) { let playerCellX = playerCellX + 1; let hasMoved = true; } } // RIGHT
             if (key = 131) { if (playerCellY > 0) { let playerCellY = playerCellY - 1; let hasMoved = true; } } // UP
-            if (key = 133) { if (playerCellY < 3) { let playerCellY = playerCellY + 1; let hasMoved = true; } } // DOWN
+            if (key = 133) { if (playerCellY < 8) { let playerCellY = playerCellY + 1; let hasMoved = true; } } // DOWN
             if (key = 113) { let gameRunning = false; } // 'q' for quit
 
             if (hasMoved) {

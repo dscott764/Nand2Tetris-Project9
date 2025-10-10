@@ -45,7 +45,7 @@ class Dungeon {
 
 		// Boundary Check
 		// Only draw if the wall is within the map
-                if (~(wallMapX < 0) & ~(wallMapX > 4) & ~(wallMapY < 0) & ~(wallMapY > 3)) {
+                if (~(wallMapX < 0) & ~(wallMapX > 9) & ~(wallMapY < 0) & ~(wallMapY > 8)) {
                     if (map.getVerticalWall(wallMapX, wallMapY)) {
                         do Dungeon.drawVerticalWall(mapX + (i * wallLength), mapY + (j * wallLength));
                     }
@@ -81,7 +81,7 @@ class Dungeon {
 
                 // Boundary Check
                 // Only draw if the wall is within the map
-                if (~(wallMapX < 0) & ~(wallMapX > 3) & ~(wallMapY < 0) & ~(wallMapY > 4)) {
+                if (~(wallMapX < 0) & ~(wallMapX > 8) & ~(wallMapY < 0) & ~(wallMapY > 9)) {
                     if (map.getHorizontalWall(wallMapX, wallMapY)) {
                         do Dungeon.drawHorizontalWall(mapX + (i * wallLength), mapY + (j * wallLength));
                     }

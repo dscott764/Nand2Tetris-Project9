@@ -1,15 +1,12 @@
 // Represents the complete 4x4 dungeon map data.
 class GameMap {
-    // A 4x4 grid has 4 rows of cells and 5 columns of vertical walls.
-    field Array verticalWalls;   // A 4x5 array (4 rows, 5 cols)
-
-    // A 4x4 grid has 5 rows of horizontal walls and 4 columns of cells.
-    field Array horizontalWalls; // A 5x4 array (5 rows, 4 cols)
+    field Array verticalWalls;   // A 9x10 array (9 rows, 10 cols)
+    field Array horizontalWalls; // A 10x9 array (10 rows, 9 cols)
 
     // Constructor: Allocates memory for the map arrays.
     constructor GameMap new() {
-        let verticalWalls = Array.new(20);   // 4 rows * 5 columns = 20
-        let horizontalWalls = Array.new(20); // 5 rows * 4 columns = 20
+        let verticalWalls = Array.new(90);   // 9 rows * 10 columns = 90
+        let horizontalWalls = Array.new(90); // 10 rows * 9 columns = 90
         do init();
         return this;
     }
@@ -17,35 +14,31 @@ class GameMap {
     // Initializes the map with a simple maze layout.
     method void init() {
         var int x, y;
-        
-        // Initialize all 4x5 vertical walls
-        let y = 0;
-        while(y < 4) { // 4 rows
-            let x = 0;
-            while(x < 5) { // 5 columns
-                do setVerticalWall(x, y, true);
-                let x = x + 1;
-            }
-            let y = y + 1;
-        }
 
-        // Initialize all 5x4 horizontal walls
+        // Use nested loops to create all 10x9 horizontal walls
         let y = 0;
-        while(y < 5) { // 5 rows
+        while(y < 10) { // 10 rows of horizontal walls (0-9)
             let x = 0;
-            while(x < 4) { // 4 columns
+            while(x < 9) { // 9 columns of horizontal walls (0-8)
                 do setHorizontalWall(x, y, true);
                 let x = x + 1;
             }
             let y = y + 1;
         }
 
-        // Now, poke some holes to make a path (these coordinates are still valid)
-        do setHorizontalWall(0, 1, false);
-        do setHorizontalWall(1, 1, false);
-        do setHorizontalWall(2, 1, false);
-        do setVerticalWall(3, 1, false);
-        do setHorizontalWall(2, 2, false);
+        // Use nested loops to create all 9x10 vertical walls
+        let y = 0;
+        while(y < 9) { // 9 rows of vertical walls (0-8)
+            let x = 0;
+            while(x < 10) { // 10 columns of vertical walls (0-9)
+                do setVerticalWall(x, y, true);
+                let x = x + 1;
+            }
+            let y = y + 1;
+        }
+        
+        // Example of poking a hole in the new map
+        do setHorizontalWall(4, 5, false);
 
         return;
     }
@@ -60,22 +53,20 @@ class GameMap {
     // --- Getter and Setter methods for wall data ---
 
     method void setVerticalWall(int x, int y, boolean value) {
-        // Index for a 4x5 grid (width = 5)
-        let verticalWalls[(y * 5) + x] = value;
+        let verticalWalls[(y * 10) + x] = value;	// width is 10
         return;
     }
 
     method boolean getVerticalWall(int x, int y) {
-        return verticalWalls[(y * 5) + x];
+        return verticalWalls[(y * 10) + x];
     }
 
     method void setHorizontalWall(int x, int y, boolean value) {
-        // Index for a 5x4 grid (width = 4)
-        let horizontalWalls[(y * 4) + x] = value;
+        let horizontalWalls[(y * 9) + x] = value;	// width is 9
         return;
     }
 
     method boolean getHorizontalWall(int x, int y) {
-        return horizontalWalls[(y * 4) + x];
+        return horizontalWalls[(y * 9) + x];
     }
 }
