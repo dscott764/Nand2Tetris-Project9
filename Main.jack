@@ -47,10 +47,33 @@ class Main {
             }
 
             // Player movement
-            if (key = 130) { if (playerCellX > 0) { let playerCellX = playerCellX - 1; let hasMoved = true; } } // LEFT
-            if (key = 132) { if (playerCellX < 8) { let playerCellX = playerCellX + 1; let hasMoved = true; } } // RIGHT
-            if (key = 131) { if (playerCellY > 0) { let playerCellY = playerCellY - 1; let hasMoved = true; } } // UP
-            if (key = 133) { if (playerCellY < 9) { let playerCellY = playerCellY + 1; let hasMoved = true; } } // DOWN
+            if (key = 130) { // Left
+                if ((playerCellX > 0) & (~gameMap.getVerticalWall(playerCellX, playerCellY))) {
+                    let playerCellX = playerCellX - 1;
+                    let hasMoved = true;
+                }
+            }
+
+            if (key = 132) { // Right
+                if ((playerCellX < 8) & (~gameMap.getVerticalWall(playerCellX + 1, playerCellY))) {
+                    let playerCellX = playerCellX + 1;
+                    let hasMoved = true;
+                }
+            }
+
+            if (key = 131) { // Up
+                if ((playerCellY > 0) & (~gameMap.getHorizontalWall(playerCellX, playerCellY))) {
+                    let playerCellY = playerCellY - 1;
+                    let hasMoved = true;
+                }
+            }
+
+            if (key = 133) { // Down
+                if ((playerCellY < 9) & (~gameMap.getHorizontalWall(playerCellX, playerCellY + 1))) {
+                    let playerCellY = playerCellY + 1;
+                    let hasMoved = true;
+                }
+            }
 
             if (hasMoved) {
                 do Main.redrawMap(gameMap, playerCellX, playerCellY, mapX, mapY);
