@@ -138,6 +138,21 @@ class GameMap {
         do setVerticalWall(8, 7, NONE);
         do setVerticalWall(8, 8, NONE);
 
+        // Change some room walls to doors
+        do setVerticalWall(3, 0, DOOR); 
+        do setVerticalWall(7, 1, DOOR);
+        do setVerticalWall(1, 2, DOOR);
+        do setVerticalWall(2, 3, DOOR);
+        do setVerticalWall(6, 3, DOOR);
+        do setVerticalWall(4, 4, DOOR);
+        do setVerticalWall(1, 7, DOOR);
+        do setVerticalWall(7, 8, DOOR);
+
+        do setHorizontalWall(8, 4, DOOR);
+        do setHorizontalWall(3, 6, DOOR);
+        do setHorizontalWall(5, 7, DOOR);
+        do setHorizontalWall(8, 7, DOOR);
+
         return;
     }
 

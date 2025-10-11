@@ -35,25 +35,24 @@ class Dungeon {
         let xOffset = x + wallOffset;
         let yStart = y + wallOffset;
         let yEnd = yStart + wallLength;
-        do Screen.drawLine(xOffset, yStart, xOffset, yEnd);
-        do Screen.drawLine(xOffset - 3, yStart, xOffset + 3, yStart);
-        do Screen.drawLine(xOffset - 3, yEnd, xOffset + 3, yEnd);
+        do Screen.drawLine(xOffset, yStart, xOffset, yStart + 19);
+        do Screen.drawLine(xOffset, yEnd - 19, xOffset, yEnd);
+        do Screen.drawLine(xOffset - 3, yStart + 19, xOffset + 3, yStart + 19);
+        do Screen.drawLine(xOffset - 3, yEnd - 19, xOffset + 3, yEnd - 19);
+        do Screen.drawLine(xOffset - 3, yStart + 19, xOffset - 3, yEnd - 19);
+        do Screen.drawLine(xOffset + 3, yStart + 19, xOffset + 3, yEnd - 19);
         return;
     }
 
     function void drawVerticalOpenDoor(int x, int y) {
-        var int xOffset, yStart, yEnd1, yStart2, yEnd2, doorJambY1, doorJambY2;
+        var int xOffset, yStart, yEnd;
         let xOffset = x + wallOffset;
         let yStart = y + wallOffset;
-        let yEnd1 = yStart + 21;
-        let yStart2 = yEnd1 + 19;
-        let yEnd2 = yStart2 + 21;
-        let doorJambY1 = yEnd1;
-        let doorJambY2 = yStart2;
-        do Screen.drawLine(xOffset, yStart, xOffset, yEnd1);
-        do Screen.drawLine(xOffset, yStart2, xOffset, yEnd2);
-        do Screen.drawLine(xOffset - 5, doorJambY1, xOffset + 5, doorJambY1);
-        do Screen.drawLine(xOffset - 5, doorJambY2, xOffset + 5, doorJambY2);
+        let yEnd = yStart + wallLength;
+        do Screen.drawLine(xOffset, yStart, xOffset, yStart + 19);
+        do Screen.drawLine(xOffset, yEnd - 19, xOffset, yEnd);
+        do Screen.drawLine(xOffset - 3, yStart + 19, xOffset + 3, yStart + 19);
+        do Screen.drawLine(xOffset - 3, yEnd - 19, xOffset + 3, yEnd - 19);
         return;
     }
 
@@ -109,13 +108,16 @@ class Dungeon {
     }
 
     function void drawHorizontalDoor(int x, int y) {
-        var int xStart, xEnd, yOffset;
+        var int yOffset, xStart, xEnd;
         let yOffset = y + wallOffset;
         let xStart = x + wallOffset;
         let xEnd = xStart + wallLength;
-        do Screen.drawLine(xStart, yOffset, xEnd, yOffset);
-        do Screen.drawLine(xStart, yOffset - 3, xStart, yOffset + 3);
-        do Screen.drawLine(xEnd, yOffset - 3, xEnd, yOffset + 3);
+        do Screen.drawLine(xStart, yOffset, xStart + 19, yOffset);
+        do Screen.drawLine(xEnd - 19, yOffset, xEnd, yOffset);
+        do Screen.drawLine(xStart + 19, yOffset - 3, xStart + 19, yOffset + 3);
+        do Screen.drawLine(xEnd - 19, yOffset - 3, xEnd - 19, yOffset + 3);
+        do Screen.drawLine(xStart + 19, yOffset - 3, xEnd - 19, yOffset - 3);
+        do Screen.drawLine(xStart + 19, yOffset + 3, xEnd - 19, yOffset + 3);
         return;
     }
 
@@ -162,35 +164,14 @@ class Dungeon {
     }
 
     function void drawHorizontalOpenDoor(int x, int y) {
-        var int yOffset;
-        var int xStart, xEnd1, xStart2, xEnd2;
-        var int doorJambX1, doorJambX2;
-
-        // Calculate coordinates
-        // Y position is constant
+        var int yOffset, xStart, xEnd;
         let yOffset = y + wallOffset;
-
-        // First segment of the door frame
         let xStart = x + wallOffset;
-        let xEnd1 = xStart + 21;
-
-        // Second segment of the door frame
-        let xStart2 = xEnd1 + 19;
-        let xEnd2 = xStart2 + 21;
-
-        let doorJambX1 = xEnd1;
-        let doorJambX2 = xStart2;
-
-        // Draw the components
-        // Draw the two horizontal line segments
-        do Screen.drawLine(xStart, yOffset, xEnd1, yOffset);
-        do Screen.drawLine(xStart2, yOffset, xEnd2, yOffset);
-
-        // Draw the two vertical door jambs (11 pixels high)
-        // The jambs are centered on yOffset, so they go from y-5 to y+5
-        do Screen.drawLine(doorJambX1, yOffset - 5, doorJambX1, yOffset + 5);
-        do Screen.drawLine(doorJambX2, yOffset - 5, doorJambX2, yOffset + 5);
-
+        let xEnd = xStart + wallLength;
+        do Screen.drawLine(xStart, yOffset, xStart + 19, yOffset);
+        do Screen.drawLine(xEnd - 19, yOffset, xEnd, yOffset);
+        do Screen.drawLine(xStart + 19, yOffset - 3, xStart + 19, yOffset + 3);
+        do Screen.drawLine(xEnd - 19, yOffset - 3, xEnd - 19, yOffset + 3);
         return;
     }
 }
