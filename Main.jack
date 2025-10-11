@@ -7,21 +7,20 @@ class Main {
         var char key;
         var int mapX, mapY;
 
-        // --- Initialization ---
+        // Initialization
         let mapX = (512 - 191) / 2;
         let mapY = (256 - 191) / 2;
-
         let gameMap = GameMap.new();
         let playerCellX = 4;
         let playerCellY = 8;
         let gameRunning = true;
-        let hasMoved = true; // Draw the first frame immediately
+        let hasMoved = false;
 
-        // --- Set static properties once ---
+        // Set static properties once
         do Dungeon.setWallOffset(5);
         do Dungeon.setWallLength(60);
 
-        // --- Title Screen ---
+        // Title Screen
         do Output.moveCursor(10, 20); // Position text near the center
         do Output.printString("Press the up arrow to start");
         
@@ -36,33 +35,35 @@ class Main {
             let key = Keyboard.keyPressed();
         }
  
-        // --- Draw Initial Scene ---
+        // Draw Initial Scene
         do Screen.clearScreen(); // Clear the starting message
         do Main.redrawMap(gameMap, playerCellX, playerCellY, mapX, mapY);
         do Player.draw(mapX + 85, mapY + 83);       
 
-        // --- Main Game Loop ---
+        // Main Game Loop
         while (gameRunning) {
             while (key = 0) {
                 let key = Keyboard.keyPressed();
             }
 
+            // Player movement
             if (key = 130) { if (playerCellX > 0) { let playerCellX = playerCellX - 1; let hasMoved = true; } } // LEFT
             if (key = 132) { if (playerCellX < 8) { let playerCellX = playerCellX + 1; let hasMoved = true; } } // RIGHT
             if (key = 131) { if (playerCellY > 0) { let playerCellY = playerCellY - 1; let hasMoved = true; } } // UP
             if (key = 133) { if (playerCellY < 9) { let playerCellY = playerCellY + 1; let hasMoved = true; } } // DOWN
-            if (key = 113) { let gameRunning = false; } // 'q' for quit
 
             if (hasMoved) {
-                // First, redraw the underlying map
                 do Main.redrawMap(gameMap, playerCellX, playerCellY, mapX, mapY);
-                
-                // Then, redraw the player sprite on top
                 do Player.draw(mapX + 85, mapY + 83); 
-
                 let hasMoved = false;
             }
 
+            // Check for exit condition after drawing
+            if ((playerCellX = 4) & (playerCellY = 9)) {
+                let gameRunning = false;
+            }
+
+            // Wait for the key to be released
             while (~(key = 0)) {
                 let key = Keyboard.keyPressed();
             }
@@ -72,7 +73,7 @@ class Main {
         return;
     }
 
-    /** Clears the viewport and redraws the map walls based on player position. */
+    // Clears the viewport and redraws the map walls based on player position.
     function void redrawMap(GameMap map, int pCellX, int pCellY, int mapX, int mapY) {
         var int mapOffsetX, mapOffsetY;
         var int viewportX, viewportY;
