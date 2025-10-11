@@ -30,29 +30,72 @@ class Dungeon {
         return;
     }
 
+    function void drawVerticalDoor(int x, int y) {
+        var int xOffset, yStart, yEnd;
+        let xOffset = x + wallOffset;
+        let yStart = y + wallOffset;
+        let yEnd = yStart + wallLength;
+        do Screen.drawLine(xOffset, yStart, xOffset, yEnd);
+        do Screen.drawLine(xOffset - 3, yStart, xOffset + 3, yStart);
+        do Screen.drawLine(xOffset - 3, yEnd, xOffset + 3, yEnd);
+        return;
+    }
+
+    function void drawVerticalOpenDoor(int x, int y) {
+        var int xOffset, yStart, yEnd1, yStart2, yEnd2, doorJambY1, doorJambY2;
+        let xOffset = x + wallOffset;
+        let yStart = y + wallOffset;
+        let yEnd1 = yStart + 21;
+        let yStart2 = yEnd1 + 19;
+        let yEnd2 = yStart2 + 21;
+        let doorJambY1 = yEnd1;
+        let doorJambY2 = yStart2;
+        do Screen.drawLine(xOffset, yStart, xOffset, yEnd1);
+        do Screen.drawLine(xOffset, yStart2, xOffset, yEnd2);
+        do Screen.drawLine(xOffset - 5, doorJambY1, xOffset + 5, doorJambY1);
+        do Screen.drawLine(xOffset - 5, doorJambY2, xOffset + 5, doorJambY2);
+        return;
+    }
+
+    // Draws the 4 columns of vertical walls for the viewport
     function void drawVerticalWalls(int mapX, int mapY, GameMap map, int offsetX, int offsetY) {
         var int i, j; // i = column in viewport, j = row in viewport
-	var int wallMapX, wallMapY;
+        var int wallMapX, wallMapY, wallType;
 
         let i = 0;
         while (i < 4) { // 4 columns of vertical walls in the viewport
             let j = 0;
             while (j < 3) { // 3 rows of cells
-		// Calculate the actual coordinate on the big map
-		let wallMapX = i + offsetX;
-		let wallMapY = j + offsetY;
+                // Calculate the actual coordinate on the big map
+                let wallMapX = i + offsetX;
+                let wallMapY = j + offsetY;
 
-		// Boundary Check
-		// Only draw if the wall is within the map
+                // Boundary Check
+                // Only draw if the wall is within the map
                 if (~(wallMapX < 0) & ~(wallMapX > 9) & ~(wallMapY < 0) & ~(wallMapY > 9)) {
-                    if (map.getVerticalWall(wallMapX, wallMapY)) {
+                    // Get the integer type of the wall
+                    let wallType = map.getVerticalWall(wallMapX, wallMapY);
+
+                    // Call the correct drawing function based on the type
+                    if (wallType = 1) {
                         do Dungeon.drawVerticalWall(mapX + (i * wallLength), mapY + (j * wallLength));
                     }
+
+                    if (wallType = 2) {
+                        do Dungeon.drawVerticalDoor(mapX + (i * wallLength), mapY + (j * wallLength));
+                    }
+
+                    if (wallType = 3) {
+                        do Dungeon.drawVerticalOpenDoor(mapX + (i * wallLength), mapY + (j * wallLength));
+                    }
                 }
+
                 let j = j + 1;
             }
+
             let i = i + 1;
         }
+
         return;
     }
 
@@ -65,29 +108,89 @@ class Dungeon {
         return;
     }
 
+    function void drawHorizontalDoor(int x, int y) {
+        var int xStart, xEnd, yOffset;
+        let yOffset = y + wallOffset;
+        let xStart = x + wallOffset;
+        let xEnd = xStart + wallLength;
+        do Screen.drawLine(xStart, yOffset, xEnd, yOffset);
+        do Screen.drawLine(xStart, yOffset - 3, xStart, yOffset + 3);
+        do Screen.drawLine(xEnd, yOffset - 3, xEnd, yOffset + 3);
+        return;
+    }
+
+    // Draws the 4 rows of horizontal walls for the viewport
     function void drawHorizontalWalls(int mapX, int mapY, GameMap map, int offsetX, int offsetY) {
         var int i, j; // i = column in viewport, j = row in viewport
-	var int wallMapX, wallMapY;
+        var int wallMapX, wallMapY, wallType;
 
         let j = 0;
         while (j < 4) { // 4 rows of horizontal walls in the viewport
             let i = 0;
             while (i < 3) { // 3 columns of cells
-		// Calculate the actual coordinate on the big map
-		let wallMapX = i + offsetX;
-		let wallMapY = j + offsetY;
+                // Calculate the actual coordinate on the big map
+                let wallMapX = i + offsetX;
+                let wallMapY = j + offsetY;
 
                 // Boundary Check
                 // Only draw if the wall is within the map
                 if (~(wallMapX < 0) & ~(wallMapX > 8) & ~(wallMapY < 0) & ~(wallMapY > 10)) {
-                    if (map.getHorizontalWall(wallMapX, wallMapY)) {
+                    // Get the integer type of the wall
+                    let wallType = map.getHorizontalWall(wallMapX, wallMapY);
+
+                    // Call the correct drawing function based on the type
+                    if (wallType = 1) {
                         do Dungeon.drawHorizontalWall(mapX + (i * wallLength), mapY + (j * wallLength));
                     }
+
+                    if (wallType = 2) {
+                        do Dungeon.drawHorizontalDoor(mapX + (i * wallLength), mapY + (j * wallLength));
+                    }
+
+                    if (wallType = 3) {
+                        do Dungeon.drawHorizontalOpenDoor(mapX + (i * wallLength), mapY + (j * wallLength));
+                    }
                 }
+
                 let i = i + 1;
             }
+
             let j = j + 1;
         }
+
+        return;
+    }
+
+    function void drawHorizontalOpenDoor(int x, int y) {
+        var int yOffset;
+        var int xStart, xEnd1, xStart2, xEnd2;
+        var int doorJambX1, doorJambX2;
+
+        // Calculate coordinates
+        // Y position is constant
+        let yOffset = y + wallOffset;
+
+        // First segment of the door frame
+        let xStart = x + wallOffset;
+        let xEnd1 = xStart + 21;
+
+        // Second segment of the door frame
+        let xStart2 = xEnd1 + 19;
+        let xEnd2 = xStart2 + 21;
+
+        let doorJambX1 = xEnd1;
+        let doorJambX2 = xStart2;
+
+        // Draw the components
+        // Draw the two horizontal line segments
+        do Screen.drawLine(xStart, yOffset, xEnd1, yOffset);
+        do Screen.drawLine(xStart2, yOffset, xEnd2, yOffset);
+
+        // Draw the two vertical door jambs (11 pixels high)
+        // The jambs are centered on yOffset, so they go from y-5 to y+5
+        do Screen.drawLine(doorJambX1, yOffset - 5, doorJambX1, yOffset + 5);
+        do Screen.drawLine(doorJambX2, yOffset - 5, doorJambX2, yOffset + 5);
+
         return;
     }
 }

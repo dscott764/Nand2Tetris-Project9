@@ -1,5 +1,6 @@
 class Main {
     function void main() {
+        var int wallType;
         var GameMap gameMap;
         var int playerCellX, playerCellY;
         var boolean gameRunning;
@@ -48,28 +49,32 @@ class Main {
 
             // Player movement
             if (key = 130) { // Left
-                if ((playerCellX > 0) & (~gameMap.getVerticalWall(playerCellX, playerCellY))) {
+                let wallType = gameMap.getVerticalWall(playerCellX, playerCellY);
+                if ((wallType = 0) | (wallType = 3)) { // 0=NONE, 3=OPEN_DOOR
                     let playerCellX = playerCellX - 1;
                     let hasMoved = true;
                 }
             }
 
             if (key = 132) { // Right
-                if ((playerCellX < 8) & (~gameMap.getVerticalWall(playerCellX + 1, playerCellY))) {
+                let wallType = gameMap.getVerticalWall(playerCellX + 1, playerCellY);
+                if ((wallType = 0) | (wallType = 3)) {
                     let playerCellX = playerCellX + 1;
                     let hasMoved = true;
                 }
             }
 
             if (key = 131) { // Up
-                if ((playerCellY > 0) & (~gameMap.getHorizontalWall(playerCellX, playerCellY))) {
+                let wallType = gameMap.getHorizontalWall(playerCellX, playerCellY);
+                if ((wallType = 0) | (wallType = 3)) {
                     let playerCellY = playerCellY - 1;
                     let hasMoved = true;
                 }
             }
 
             if (key = 133) { // Down
-                if ((playerCellY < 9) & (~gameMap.getHorizontalWall(playerCellX, playerCellY + 1))) {
+                let wallType = gameMap.getHorizontalWall(playerCellX, playerCellY + 1);
+                if ((wallType = 0) | (wallType = 3)) {
                     let playerCellY = playerCellY + 1;
                     let hasMoved = true;
                 }
