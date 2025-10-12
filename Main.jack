@@ -180,7 +180,7 @@ class Main {
 
         if (isNearDoor) {
             do Output.moveCursor(22, 1);
-            do Output.printString("Enter 'b' to bash door.");
+            do Output.printString("Push 'b' to bash door.");
         }
         return;
     }
