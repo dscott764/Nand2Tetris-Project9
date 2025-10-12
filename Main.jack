@@ -1,12 +1,17 @@
 class Main {
+    // Static variables to track the state of a nearby door
+    static boolean isNearDoor;
+    static int doorX, doorY;
+    static boolean isHorizontalDoor;    // false if vertical
+
     function void main() {
-        var int wallType;
         var GameMap gameMap;
         var int playerCellX, playerCellY;
         var boolean gameRunning;
         var boolean hasMoved;
         var char key;
         var int mapX, mapY;
+        var int wallType;
 
         // Initialization
         let mapX = (512 - 191) / 2;
@@ -16,6 +21,7 @@ class Main {
         let playerCellY = 8;
         let gameRunning = true;
         let hasMoved = false;
+        let isNearDoor = false;
 
         // Set static properties once
         do Dungeon.setWallOffset(5);
@@ -43,8 +49,24 @@ class Main {
 
         // Main Game Loop
         while (gameRunning) {
+            let key = 0;
             while (key = 0) {
                 let key = Keyboard.keyPressed();
+            }
+
+            // Handle bashing before movement
+            // Key codes: 'b' is 98
+            if (key = 98) {
+                if (isNearDoor) {
+                    // Change the door to an open door
+                    if (isHorizontalDoor) {
+                        do gameMap.setHorizontalWall(doorX, doorY, 3);  // 3 = OPEN_DOOR
+                    }
+                    else {
+                        do gameMap.setVerticalWall(doorX, doorY, 3);
+                    }
+                    let hasMoved = true;    // Force a redraw
+                }
             }
 
             // Player movement
@@ -83,6 +105,11 @@ class Main {
             if (hasMoved) {
                 do Main.redrawMap(gameMap, playerCellX, playerCellY, mapX, mapY);
                 do Player.draw(mapX + 85, mapY + 83); 
+
+                // After moving, check for doors again and update the prompt
+                do Main.checkForDoors(gameMap, playerCellX, playerCellY);
+                do Main.drawPrompt();
+
                 let hasMoved = false;
             }
 
@@ -98,6 +125,63 @@ class Main {
         }
         
         do gameMap.dispose();
+        do Screen.clearScreen();
+        return;
+    }
+
+    // Checks the four walls around the player for a door
+    function void checkForDoors(GameMap map, int pCellX, int pCellY) {
+        // North wall
+        if (map.getHorizontalWall(pCellX, pCellY) = 2) {
+            let isNearDoor = true;
+            let doorX = pCellX;
+            let doorY = pCellY;
+            let isHorizontalDoor = true;
+            return;
+        }
+
+        // South wall
+        if (map.getHorizontalWall(pCellX, pCellY + 1) = 2) {
+            let isNearDoor = true;
+            let doorX = pCellX;
+            let doorY = pCellY + 1;
+            let isHorizontalDoor = true;
+            return;
+        }
+
+        // West wall
+        if (map.getVerticalWall(pCellX, pCellY) = 2) {
+            let isNearDoor = true;
+            let doorX = pCellX;
+            let doorY = pCellY;
+            let isHorizontalDoor = false;
+            return;
+        }
+
+        // East wall
+        if (map.getVerticalWall(pCellX + 1, pCellY) = 2) {
+            let isNearDoor = true;
+            let doorX = pCellX + 1;
+            let doorY = pCellY;
+            let isHorizontalDoor = false;
+            return;
+        }
+
+        // If no door was found, reset the state
+        let isNearDoor = false;
+        return;
+    }
+
+    // Draws or erases the bash prompt based on the isNearDoor state.
+    function void drawPrompt() {
+        // Erase the previous prompt by printing spaces
+        do Output.moveCursor(22, 1);
+        do Output.printString("                            ");  // 28 spaces
+
+        if (isNearDoor) {
+            do Output.moveCursor(22, 1);
+            do Output.printString("Enter 'b' to bash door.");
+        }
         return;
     }
 
