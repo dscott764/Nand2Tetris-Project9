@@ -1,8 +1,9 @@
 class Main {
-    // Static variables to track the state of a nearby door
+    // Static variables
     static boolean isNearDoor;
     static int doorX, doorY;
     static boolean isHorizontalDoor;    // false if vertical
+    static boolean treasureMode;    // true when the treasure message is shown
 
     function void main() {
         var GameMap gameMap;
@@ -16,6 +17,7 @@ class Main {
         var int treasureX, treasureY;
         var int initialSeed;
         var Array chosen;
+        var char postTreasureKey;   // Stores the key pressed to exit treasure mode
 
         // Initialization
         let mapX = (512 - 191) / 2;
@@ -26,6 +28,8 @@ class Main {
         let gameRunning = true;
         let hasMoved = false;
         let isNearDoor = false;
+        let treasureMode = false;
+        let postTreasureKey = 0;
         do Treasure.init(mapX, mapY);
 
         // Set static properties once
@@ -53,16 +57,16 @@ class Main {
 
         // --- ADD THE TEST CODE HERE ---
         // For testing: Print the seed and chosen slots
-        do Output.moveCursor(11, 20);
-        do Output.printString("Seed: ");
-        do Output.printInt(initialSeed);
-        do Output.moveCursor(12, 20);
-        do Output.printString("Slots: ");
-        do Output.printInt(chosen[0]);
-        do Output.printString(", ");
-        do Output.printInt(chosen[1]);
-        do Output.printString(", ");
-        do Output.printInt(chosen[2]);
+        // do Output.moveCursor(11, 20);
+        // do Output.printString("Seed: ");
+        // do Output.printInt(initialSeed);
+        // do Output.moveCursor(12, 20);
+        // do Output.printString("Slots: ");
+        // do Output.printInt(chosen[0]);
+        // do Output.printString(", ");
+        // do Output.printInt(chosen[1]);
+        // do Output.printString(", ");
+        // do Output.printInt(chosen[2]);
         // ------------------------------
 
         // Wait for the up arrow to be released
@@ -77,56 +81,75 @@ class Main {
 
         // Main Game Loop
         while (gameRunning) {
-            let key = 0;
-            while (key = 0) {
+            if (treasureMode) {
+                // Paused. Waiting for key after getting treasure.
                 let key = Keyboard.keyPressed();
-            }
-
-            // Handle bashing before movement
-            // Key codes: 'b' is 98
-            if (key = 98) {
-                if (isNearDoor) {
-                    // Change the door to an open door
-                    if (isHorizontalDoor) {
-                        do gameMap.setHorizontalWall(doorX, doorY, 3);  // 3 = OPEN_DOOR
-                    }
-                    else {
-                        do gameMap.setVerticalWall(doorX, doorY, 3);
-                    }
+                if (~(key = 0)) {
+                    let postTreasureKey = key;  // Store the key for the next loop
+                    let treasureMode = false;   // Exit treasure mode
+                    do Main.drawTreasureMessage(false); // Erase the message
                     let hasMoved = true;    // Force a redraw
+                    while (~(Keyboard.keyPressed() = 0)) {} // Wait for key release
                 }
             }
-
-            // Player movement
-            if (key = 130) { // Left
-                let wallType = gameMap.getVerticalWall(playerCellX, playerCellY);
-                if ((wallType = 0) | (wallType = 3)) { // 0=NONE, 3=OPEN_DOOR
-                    let playerCellX = playerCellX - 1;
-                    let hasMoved = true;
+            else {
+                let key = 0;
+                if (postTreasureKey > 0) {
+                    let key = postTreasureKey;
+                    let postTreasureKey = 0;
                 }
-            }
-
-            if (key = 132) { // Right
-                let wallType = gameMap.getVerticalWall(playerCellX + 1, playerCellY);
-                if ((wallType = 0) | (wallType = 3)) {
-                    let playerCellX = playerCellX + 1;
-                    let hasMoved = true;
+                else {
+                    while (key = 0) {
+                        let key = Keyboard.keyPressed();
+                    }
                 }
-            }
 
-            if (key = 131) { // Up
-                let wallType = gameMap.getHorizontalWall(playerCellX, playerCellY);
-                if ((wallType = 0) | (wallType = 3)) {
-                    let playerCellY = playerCellY - 1;
-                    let hasMoved = true;
+                // Handle bashing before movement
+                // Key codes: 'b' is 98
+                if (key = 98) {
+                    if (isNearDoor) {
+                        // Change the door to an open door
+                        if (isHorizontalDoor) {
+                            do gameMap.setHorizontalWall(doorX, doorY, 3);  // 3 = OPEN_DOOR
+                        }
+                        else {
+                            do gameMap.setVerticalWall(doorX, doorY, 3);
+                        }
+                        let hasMoved = true;    // Force a redraw
+                    }
                 }
-            }
 
-            if (key = 133) { // Down
-                let wallType = gameMap.getHorizontalWall(playerCellX, playerCellY + 1);
-                if ((wallType = 0) | (wallType = 3)) {
-                    let playerCellY = playerCellY + 1;
-                    let hasMoved = true;
+                // Player movement
+                if (key = 130) { // Left
+                    let wallType = gameMap.getVerticalWall(playerCellX, playerCellY);
+                    if ((wallType = 0) | (wallType = 3)) { // 0=NONE, 3=OPEN_DOOR
+                        let playerCellX = playerCellX - 1;
+                        let hasMoved = true;
+                    }
+                }
+
+                if (key = 132) { // Right
+                    let wallType = gameMap.getVerticalWall(playerCellX + 1, playerCellY);
+                    if ((wallType = 0) | (wallType = 3)) {
+                        let playerCellX = playerCellX + 1;
+                        let hasMoved = true;
+                    }
+                }
+
+                if (key = 131) { // Up
+                    let wallType = gameMap.getHorizontalWall(playerCellX, playerCellY);
+                    if ((wallType = 0) | (wallType = 3)) {
+                        let playerCellY = playerCellY - 1;
+                        let hasMoved = true;
+                    }
+                }
+
+                if (key = 133) { // Down
+                    let wallType = gameMap.getHorizontalWall(playerCellX, playerCellY + 1);
+                    if ((wallType = 0) | (wallType = 3)) {
+                        let playerCellY = playerCellY + 1;
+                        let hasMoved = true;
+                    }
                 }
             }
 
@@ -134,10 +157,15 @@ class Main {
                 do Main.redrawMap(gameMap, treasureMap, playerCellX, playerCellY, mapX, mapY);
                 do Player.draw(mapX + 85, mapY + 83); 
 
+                if (treasureMap.hasTreasure(playerCellX, playerCellY)) {
+                    do treasureMap.setTreasure(playerCellX, playerCellY, false);    // Collect it
+                    do Main.drawTreasureMessage(true);  // Show message
+                    let treasureMode = true;    // Enter treasure mode
+                }
+
                 // After moving, check for doors again and update the prompt
                 do Main.checkForDoors(gameMap, playerCellX, playerCellY);
                 do Main.drawPrompt();
-
                 let hasMoved = false;
             }
 
@@ -214,6 +242,19 @@ class Main {
             do Output.moveCursor(22, 1);
             do Output.printString("Push 'b' to bash door.");
         }
+        return;
+    }
+
+    function void drawTreasureMessage(boolean show) {
+        do Output.moveCursor(21, 1);    // Draw on the line above the bash prompt
+        if (show) {
+            do Output.printString("You got treasure!");
+        }
+        else {
+            // Erase the message with spaces
+            do Output.printString("                   ");
+        }
+
         return;
     }
 
