@@ -14,12 +14,13 @@ class Main {
         var int mapX, mapY;
         var int wallType;
         var int treasureX, treasureY;
+        var int initialSeed;
+        var Array chosen;
 
         // Initialization
         let mapX = (512 - 191) / 2;
         let mapY = (256 - 191) / 2;
         let gameMap = GameMap.new();
-        let treasureMap = TreasureMap.new();
         let playerCellX = 4;
         let playerCellY = 8;
         let gameRunning = true;
@@ -34,18 +35,41 @@ class Main {
         // Title Screen
         do Output.moveCursor(10, 20); // Position text near the center
         do Output.printString("Press the up arrow to start");
-        
+
+        // Use the player's reaction time to seed the random number generator
+        // while waiting for the 'up arrow' to start the game
+        let initialSeed = 0;
         let key = 0;
-        // Wait specifically for the UP arrow key (131) to be pressed
-        while (~(key = 131)) {
-            let key = Keyboard.keyPressed();
+        while (~(key = 131)) { // Loop until the up arrow (131) is pressed
+            let initialSeed = initialSeed + 1; // Increment the seed
+            let key = Keyboard.keyPressed(); // Check the keyboard
         }
+
+        // Initialize the random number generator with the final seed value
+        do Random.init(initialSeed);
+ 
+        let treasureMap = TreasureMap.new();
+        let chosen = treasureMap.getChosenSlots();
+
+        // --- ADD THE TEST CODE HERE ---
+        // For testing: Print the seed and chosen slots
+        do Output.moveCursor(11, 20);
+        do Output.printString("Seed: ");
+        do Output.printInt(initialSeed);
+        do Output.moveCursor(12, 20);
+        do Output.printString("Slots: ");
+        do Output.printInt(chosen[0]);
+        do Output.printString(", ");
+        do Output.printInt(chosen[1]);
+        do Output.printString(", ");
+        do Output.printInt(chosen[2]);
+        // ------------------------------
 
         // Wait for the up arrow to be released
         while (~(key = 0)) {
             let key = Keyboard.keyPressed();
         }
- 
+
         // Draw Initial Scene
         do Screen.clearScreen(); // Clear the starting message
         do Main.redrawMap(gameMap, treasureMap, playerCellX, playerCellY, mapX, mapY);
@@ -132,6 +156,7 @@ class Main {
         do gameMap.dispose();
         do treasureMap.dispose();
         do Treasure.dispose();
+        do chosen.dispose();
         do Screen.clearScreen();
         return;
     }

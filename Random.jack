@@ -1,0 +1,31 @@
+class Random {
+    static int seed;
+    static int a;
+    static int c;
+    static int m;
+
+    function void init(int initialSeed) {
+        let seed = initialSeed;
+        let a = 25173;
+        let c = 13849;
+        let m = 32767;
+        return;
+    }
+
+    function int rand() {
+        let seed = (seed * a) + c;
+        let seed = seed - ((seed / m) * m); // Modulo m
+        if (seed < 0) {
+            let seed = seed + m;
+        }
+        return seed;
+    }
+
+    /** Returns a random number within a specific range [min..max]. */
+    function int randRange(int min, int max) {
+        var int n;
+        // Standard formula: min + (rand() % (max - min + 1))
+        let n = Random.rand();
+        return min + (n - ((n / (max - min + 1)) * (max - min + 1)));
+    }
+}

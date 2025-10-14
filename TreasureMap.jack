@@ -1,24 +1,66 @@
 // Manages the locations of all treasures on the map
 class TreasureMap {
     field Array treasures;  // A 9x10 grid (9 cols, 10 rows)
+    field Array locationsX;     // The 7 possible x-coords
+    field Array locationsY;     // The 7 possible y-coords
+    field Array chosenSlots;    // Stores the 3 chosen slot indices for debugging
 
     // Allocates and initializes the treasure map
     constructor TreasureMap new() {
         let treasures = Array.new(90);  // 9 * 10 = 90
+        let locationsX = Array.new(7);
+        let locationsY = Array.new(7);
+        let chosenSlots = Array.new(3); // To store the 3 chosen slots
         do init();
         return this;
     }
 
     // Places treasures at predefined locations on the map
     method void init() {
-        do setTreasure(0, 0, true);
-        do setTreasure(4, 1, true);
-        do setTreasure(1, 5, true);
-        do setTreasure(7, 5, true);
-        do setTreasure(3, 7, true);
-        do setTreasure(7, 7, true);
-        do setTreasure(0, 8, true);
+        var Array indices;
+        var int i, temp, randIndex, slot;
+
+        // Define the 7 possible treasure locations
+        let locationsX[0] = 0; let locationsY[0] = 0;
+        let locationsX[1] = 4; let locationsY[1] = 1;
+        let locationsX[2] = 1; let locationsY[2] = 5;
+        let locationsX[3] = 7; let locationsY[3] = 5;
+        let locationsX[4] = 3; let locationsY[4] = 7;
+        let locationsX[5] = 7; let locationsY[5] = 7;
+        let locationsX[6] = 0; let locationsY[6] = 8;
+        
+        // Create an array of indices [0, 1, 2, 3, 4, 5, 6]
+        let indices = Array.new(7);
+        let i = 0;
+        while (i < 7) { let indices[i] = i; let i = i + 1; }
+
+        // Perform a partial Fisher-Yates shuffle to pick 3 unique indices
+        let i = 0;
+        while (i < 3) {
+            let randIndex = i + Random.randRange(0, 6 - i);
+            // Swap
+            let temp = indices[i];
+            let indices[i] = indices[randIndex];
+            let indices[randIndex] = temp;
+            let i = i + 1;
+        }
+
+        // Use the first 3 shuffled indices to place treasures
+        let i = 0;
+        while (i < 3) {
+            let slot = indices[i];
+            do setTreasure(locationsX[slot], locationsY[slot], true);
+            let chosenSlots[i] = slot; // Store the chosen slot for debugging
+            let i = i + 1;
+        }
+        
+        do indices.dispose();
         return;
+    }
+
+    // Returns the array of 3 chosen treasure slots
+    method Array getChosenSlots() {
+        return chosenSlots;
     }
 
     // Sets whether a treasure exists at the given (x, y) cell
