@@ -6,22 +6,26 @@ class Main {
 
     function void main() {
         var GameMap gameMap;
+        var TreasureMap treasureMap;
         var int playerCellX, playerCellY;
         var boolean gameRunning;
         var boolean hasMoved;
         var char key;
         var int mapX, mapY;
         var int wallType;
+        var int treasureX, treasureY;
 
         // Initialization
         let mapX = (512 - 191) / 2;
         let mapY = (256 - 191) / 2;
         let gameMap = GameMap.new();
+        let treasureMap = TreasureMap.new();
         let playerCellX = 4;
         let playerCellY = 8;
         let gameRunning = true;
         let hasMoved = false;
         let isNearDoor = false;
+        do Treasure.init(mapX, mapY);
 
         // Set static properties once
         do Dungeon.setWallOffset(5);
@@ -44,7 +48,7 @@ class Main {
  
         // Draw Initial Scene
         do Screen.clearScreen(); // Clear the starting message
-        do Main.redrawMap(gameMap, playerCellX, playerCellY, mapX, mapY);
+        do Main.redrawMap(gameMap, treasureMap, playerCellX, playerCellY, mapX, mapY);
         do Player.draw(mapX + 85, mapY + 83);       
 
         // Main Game Loop
@@ -103,7 +107,7 @@ class Main {
             }
 
             if (hasMoved) {
-                do Main.redrawMap(gameMap, playerCellX, playerCellY, mapX, mapY);
+                do Main.redrawMap(gameMap, treasureMap, playerCellX, playerCellY, mapX, mapY);
                 do Player.draw(mapX + 85, mapY + 83); 
 
                 // After moving, check for doors again and update the prompt
@@ -124,7 +128,10 @@ class Main {
             }
         }
         
+        // Cleanup
         do gameMap.dispose();
+        do treasureMap.dispose();
+        do Treasure.dispose();
         do Screen.clearScreen();
         return;
     }
@@ -186,8 +193,10 @@ class Main {
     }
 
     // Clears the viewport and redraws the map walls based on player position.
-    function void redrawMap(GameMap map, int pCellX, int pCellY, int mapX, int mapY) {
+    function void redrawMap(GameMap map, TreasureMap tMap, int pCellX, int pCellY, int mapX, int mapY) {
         var int mapOffsetX, mapOffsetY;
+        var int i, j, cellX, cellY, slotIndex;
+        var int treasurePixelX, treasurePixelY, treasureShiftX;
         var int viewportX, viewportY;
         var int cellPixelX, cellPixelY, textRow, textCol;
         
@@ -201,7 +210,7 @@ class Main {
         do Dungeon.drawVerticalWalls(mapX, mapY, map, mapOffsetX, mapOffsetY);
         do Dungeon.drawHorizontalWalls(mapX, mapY, map, mapOffsetX, mapOffsetY);
 
-        // Draw map text
+        // Draw exit text
         // Check if the exit cell (4, 9) is visible in the current 3x3 viewport
         if (((pCellX - 1) < 5) & ((pCellX + 1) > 3) & ((pCellY - 1) < 10) & ((pCellY + 1) > 8)) {
             // Calculate the cell's position relative to the viewport (0, 1, or 2)
@@ -219,6 +228,31 @@ class Main {
 
             do Output.moveCursor(textRow, textCol);
             do Output.printString("EXIT");
+        }
+
+        // Draw Treasures
+        let j = 0; // j for viewport row
+        while (j < 3) {
+            let i = 0; // i for viewport column
+            while (i < 3) {
+                let cellX = i + mapOffsetX;
+                let cellY = j + mapOffsetY;
+                
+                // First, check if the calculated coordinates are on the 9x10 map
+                if (~(cellX < 0) & ~(cellX > 8) & ~(cellY < 0) & ~(cellY > 9)) {
+                    // If they are, then check if a treasure exists there
+                    if (tMap.hasTreasure(cellX, cellY)) {
+                        // Calculate which of the 9 viewport slots this is (0-8)
+                        let slotIndex = (j * 3) + i;
+                        // Call the new draw function with the slot index
+                        do Treasure.draw(slotIndex);
+                    }
+                }
+
+                let i = i + 1;
+            }
+
+            let j = j + 1;
         }
 
         return;

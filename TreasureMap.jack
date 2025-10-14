@@ -1,0 +1,40 @@
+// Manages the locations of all treasures on the map
+class TreasureMap {
+    field Array treasures;  // A 9x10 grid (9 cols, 10 rows)
+
+    // Allocates and initializes the treasure map
+    constructor TreasureMap new() {
+        let treasures = Array.new(90);  // 9 * 10 = 90
+        do init();
+        return this;
+    }
+
+    // Places treasures at predefined locations on the map
+    method void init() {
+        do setTreasure(0, 0, true);
+        do setTreasure(4, 1, true);
+        do setTreasure(1, 5, true);
+        do setTreasure(7, 5, true);
+        do setTreasure(3, 7, true);
+        do setTreasure(7, 7, true);
+        do setTreasure(0, 8, true);
+        return;
+    }
+
+    // Sets whether a treasure exists at the given (x, y) cell
+    method void setTreasure(int x, int y, boolean value) {
+        let treasures[(y * 9) + x] = value; // width is 9
+        return;
+    }
+
+    // Returns true if a treasure exists at the given (x, y) cell
+    method boolean hasTreasure(int x, int y) {
+        return treasures[(y * 9) + x];
+    }
+
+    // Disposes of the map's memory
+    method void dispose() {
+        do Memory.deAlloc(treasures);
+        return;
+    }
+}

@@ -1,0 +1,71 @@
+// A class for drawing treasure sprites.
+class Treasure {
+    // Static arrays to store the pre-calculated coordinates for the 9 viewport slots.
+    static Array viewportX;
+    static Array viewportY;
+
+    /** Initializes the class by pre-calculating the 9 possible treasure coordinates. */
+    function void init(int mapScreenX, int mapScreenY) {
+        var int i, j, index; // Viewport column (i) and row (j)
+
+        let viewportX = Array.new(9);
+        let viewportY = Array.new(9);
+        
+        // Loop through the 3x3 viewport grid
+        let j = 0;
+        while (j < 3) {
+            let i = 0;
+            while (i < 3) {
+                // Calculate the index for our 1D arrays (0-8)
+                let index = (j * 3) + i;
+
+                // Calculate the absolute screen coordinate for a treasure in this slot.
+                // Formula: map_origin + cell_offset + internal_drawable_offset + treasure_offset
+                // Simplified: map_origin + (i * 60) + 47
+                let viewportX[index] = mapScreenX + (i * 60) + 47;
+                let viewportY[index] = mapScreenY + (j * 60) + 33; // 11px wall + 22px treasure offset
+
+                let i = i + 1;
+            }
+            let j = j + 1;
+        }
+        return;
+    }
+
+    /** Disposes of the static arrays. */
+    function void dispose() {
+        do Memory.deAlloc(viewportX);
+        do Memory.deAlloc(viewportY);
+        return;
+    }
+
+    /** Draws the treasure sprite in a specific viewport slot (0-8). */
+    function void draw(int slotIndex) {
+        var int memAddress;
+        var int x, y;
+
+        // Look up the pre-calculated coordinates
+        let x = viewportX[slotIndex];
+        let y = viewportY[slotIndex];
+
+        // Calculate the memory address using the absolute coordinates
+        let memAddress = 16384 + (y * 32) + (x / 16);
+
+        // Draw the original, un-shifted bitmap data
+        do Memory.poke(memAddress, 7936);
+        do Memory.poke(memAddress + 32, 16320);
+        do Memory.poke(memAddress + 64, 16368);
+        do Memory.poke(memAddress + 96, 16380);
+        do Memory.poke(memAddress + 128, 12286);
+        do Memory.poke(memAddress + 160, 9187);
+        do Memory.poke(memAddress + 192, 8429);
+        do Memory.poke(memAddress + 224, 8241);
+        do Memory.poke(memAddress + 256, 12321);
+        do Memory.poke(memAddress + 288, 3105);
+        do Memory.poke(memAddress + 320, 803);
+        do Memory.poke(memAddress + 352, 236);
+        do Memory.poke(memAddress + 384, 48);
+        
+        return;
+    }
+}
