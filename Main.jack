@@ -176,6 +176,37 @@ class Main {
 
             // Check for exit condition after drawing
             if ((playerCellX = 4) & (playerCellY = 9)) {
+                // Display final message
+
+                // First, clear the status bar (line 22) of any existing prompts
+                do Output.moveCursor(22, 1);
+                do Output.printString("                                                  ");    // 50 spaces
+
+                // Position the cursor to print the final message
+                do Output.moveCursor(22, 1);
+
+                // Check the score and print the corresponding message
+                if (treasuresCollected = 3) {
+                    do Output.printString("Congratulations! You won. You found all the treasures.");
+                }
+                else {
+                    do Output.printString("You left the dungeon with ");
+                    do Output.printInt(treasuresCollected);
+                    do Output.printString("/3 treasures. Better luck next time.");
+                }
+
+                // First, wait for the movement key to be released
+                while (~(Keyboard.keyPressed() = 0)) {
+                    // This loop does nothing but wait
+                }
+
+                // Now wait for one final keypress from the user before the game ends so that the user can see the exit message
+                let key = 0;
+                while (key = 0) {
+                    let key = Keyboard.keyPressed();
+                }
+
+                // End the game
                 let gameRunning = false;
             }
 
