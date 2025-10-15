@@ -4,6 +4,7 @@ class Main {
     static int doorX, doorY;
     static boolean isHorizontalDoor;    // false if vertical
     static boolean treasureMode;    // true when the treasure message is shown
+    static int treasuresCollected;
 
     function void main() {
         var GameMap gameMap;
@@ -29,6 +30,7 @@ class Main {
         let hasMoved = false;
         let isNearDoor = false;
         let treasureMode = false;
+        let treasuresCollected = 0;
         let postTreasureKey = 0;
         do Treasure.init(mapX, mapY);
 
@@ -78,6 +80,7 @@ class Main {
         do Screen.clearScreen(); // Clear the starting message
         do Main.redrawMap(gameMap, treasureMap, playerCellX, playerCellY, mapX, mapY);
         do Player.draw(mapX + 85, mapY + 83);       
+        do Main.drawScore();
 
         // Main Game Loop
         while (gameRunning) {
@@ -159,6 +162,8 @@ class Main {
 
                 if (treasureMap.hasTreasure(playerCellX, playerCellY)) {
                     do treasureMap.setTreasure(playerCellX, playerCellY, false);    // Collect it
+                    let treasuresCollected = treasuresCollected + 1;
+                    do Main.drawScore();
                     do Main.drawTreasureMessage(true);  // Show message
                     let treasureMode = true;    // Enter treasure mode
                 }
@@ -321,6 +326,17 @@ class Main {
             let j = j + 1;
         }
 
+        return;
+    }
+
+    // Draws the current treasure score to the screen
+    function void drawScore() {
+        // Position the score on the left side of the screen
+        do Output.moveCursor(5, 5);
+        do Output.printString("      ");    // Erase previous score
+        do Output.moveCursor(5, 5);
+        do Output.printInt(treasuresCollected);
+        do Output.printString("/3 Treasure");
         return;
     }
 }
