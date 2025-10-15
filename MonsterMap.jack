@@ -1,0 +1,44 @@
+// Manages the locations of all monsters on the map
+class MonsterMap {
+    field Array monsters; // A 9x10 grid
+
+    constructor MonsterMap new() {
+        let monsters = Array.new(90);
+        do init();
+        return this;
+    }
+
+    // Initializes the map with all possible monster locations
+    method void init() {
+        // Place a monster in every cell where one could potentially appear
+        do setMonster(3, 1, true);
+        do setMonster(6, 2, true);
+        do setMonster(2, 2, true);
+        do setMonster(0, 3, true);
+        do setMonster(4, 3, true);
+        do setMonster(8, 5, true);
+        do setMonster(2, 5, true);
+        do setMonster(6, 6, true);
+        do setMonster(7, 6, true);
+        do setMonster(0, 6, true);
+        do setMonster(5, 8, true);
+
+        return;
+    }
+
+    method void setMonster(int x, int y, boolean value) {
+        let monsters[(y * 9) + x] = value;
+
+        return;
+    }
+
+    method boolean hasMonster(int x, int y) {
+        return monsters[(y * 9) + x];
+    }
+
+    method void dispose() {
+        do Memory.deAlloc(monsters);
+
+        return;
+    }
+}

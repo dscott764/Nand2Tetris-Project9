@@ -9,6 +9,7 @@ class Main {
     function void main() {
         var GameMap gameMap;
         var TreasureMap treasureMap;
+        var MonsterMap monsterMap;
         var int playerCellX, playerCellY;
         var boolean gameRunning;
         var boolean hasMoved;
@@ -24,6 +25,7 @@ class Main {
         let mapX = (512 - 191) / 2;
         let mapY = (256 - 191) / 2;
         let gameMap = GameMap.new();
+        let monsterMap = MonsterMap.new();
         let playerCellX = 4;
         let playerCellY = 8;
         let gameRunning = true;
@@ -33,6 +35,7 @@ class Main {
         let treasuresCollected = 0;
         let postTreasureKey = 0;
         do Treasure.init(mapX, mapY);
+        do Enemy.init(mapX, mapY);
 
         // Set static properties once
         do Dungeon.setWallOffset(5);
@@ -57,20 +60,6 @@ class Main {
         let treasureMap = TreasureMap.new();
         let chosen = treasureMap.getChosenSlots();
 
-        // --- ADD THE TEST CODE HERE ---
-        // For testing: Print the seed and chosen slots
-        // do Output.moveCursor(11, 20);
-        // do Output.printString("Seed: ");
-        // do Output.printInt(initialSeed);
-        // do Output.moveCursor(12, 20);
-        // do Output.printString("Slots: ");
-        // do Output.printInt(chosen[0]);
-        // do Output.printString(", ");
-        // do Output.printInt(chosen[1]);
-        // do Output.printString(", ");
-        // do Output.printInt(chosen[2]);
-        // ------------------------------
-
         // Wait for the up arrow to be released
         while (~(key = 0)) {
             let key = Keyboard.keyPressed();
@@ -78,7 +67,7 @@ class Main {
 
         // Draw Initial Scene
         do Screen.clearScreen(); // Clear the starting message
-        do Main.redrawMap(gameMap, treasureMap, playerCellX, playerCellY, mapX, mapY);
+        do Main.redrawMap(gameMap, treasureMap, monsterMap, playerCellX, playerCellY, mapX, mapY);
         do Player.draw(mapX + 85, mapY + 83);       
         do Main.drawScore();
 
@@ -157,7 +146,7 @@ class Main {
             }
 
             if (hasMoved) {
-                do Main.redrawMap(gameMap, treasureMap, playerCellX, playerCellY, mapX, mapY);
+                do Main.redrawMap(gameMap, treasureMap, monsterMap, playerCellX, playerCellY, mapX, mapY);
                 do Player.draw(mapX + 85, mapY + 83); 
 
                 if (treasureMap.hasTreasure(playerCellX, playerCellY)) {
@@ -219,7 +208,9 @@ class Main {
         // Cleanup
         do gameMap.dispose();
         do treasureMap.dispose();
+        do monsterMap.dispose();
         do Treasure.dispose();
+        do Enemy.dispose();
         do chosen.dispose();
         do Screen.clearScreen();
         return;
@@ -295,7 +286,7 @@ class Main {
     }
 
     // Clears the viewport and redraws the map walls based on player position.
-    function void redrawMap(GameMap map, TreasureMap tMap, int pCellX, int pCellY, int mapX, int mapY) {
+    function void redrawMap(GameMap map, TreasureMap tMap, MonsterMap mMap, int pCellX, int pCellY, int mapX, int mapY) {
         var int mapOffsetX, mapOffsetY;
         var int i, j, cellX, cellY, slotIndex;
         var int treasurePixelX, treasurePixelY, treasureShiftX;
@@ -354,6 +345,26 @@ class Main {
                 let i = i + 1;
             }
 
+            let j = j + 1;
+        }
+
+        // Draw monsters
+        let j = 0;
+        while (j < 3) {
+            let i = 0;
+            while (i < 3) {
+                let cellX = i + mapOffsetX;
+                let cellY = j + mapOffsetY;
+                
+                // Boundary check
+                if (~(cellX < 0) & ~(cellX > 8) & ~(cellY < 0) & ~(cellY > 9)) {
+                    if (mMap.hasMonster(cellX, cellY)) {
+                        let slotIndex = (j * 3) + i;
+                        do Enemy.draw(slotIndex);
+                    }
+                }
+                let i = i + 1;
+            }
             let j = j + 1;
         }
 
