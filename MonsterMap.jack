@@ -22,6 +22,16 @@ class MonsterMap {
         do setMonster(7, 6, true);
         do setMonster(0, 6, true);
         do setMonster(5, 8, true);
+        do setMonster(1, 0, true);
+        do setMonster(0, 1, true);
+        do setMonster(3, 3, true);
+        do setMonster(5, 4, true);
+        do setMonster(7, 3, true);
+        do setMonster(2, 4, true);
+        do setMonster(3, 7, true);
+        do setMonster(4, 7, true);
+        do setMonster(7, 7, true);
+        do setMonster(8, 8, true);
 
         return;
     }
