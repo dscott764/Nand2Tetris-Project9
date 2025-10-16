@@ -15,12 +15,12 @@ class MonsterMap {
         return this;
     }
 
-    /** Returns a 2-element Array with the (x, y) coordinates of the monster for a given door bash. */
+    // Returns a 2-element Array with the (x, y) coordinates of the monster for a given door bash
     method Array getMonsterCoordsForDoor(int dX, int dY, boolean isHorizontal, int pX, int pY) {
         var Array coords;
         let coords = Array.new(2);
 
-        // This is your complete lookup table, now used to return coordinates.
+        // Complete lookup table, now used to return coordinates
         if (~isHorizontal) {
             if ((dX = 3) & (dY = 0)) { if (pX = 2) { let coords[0]=1; let coords[1]=0; } else { let coords[0]=3; let coords[1]=1; } }
             if ((dX = 7) & (dY = 1)) { if (pX = 6) { let coords[0]=6; let coords[1]=2; } else { let coords[0]=8; let coords[1]=1; } }

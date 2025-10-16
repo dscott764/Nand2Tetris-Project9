@@ -9,7 +9,6 @@ class Main {
     static int treasuresCollected;
     static int playerHP;
     static int playerMaxHP;
-
     function void main() {
         var GameMap gameMap;
         var TreasureMap treasureMap;
@@ -29,7 +28,7 @@ class Main {
         var Array monsterCoords;
         var int monsterX, monsterY, monsterState;
 
-        // --- Initialization ---
+        // Initialization
         let mapX = (512 - 191) / 2;
         let mapY = (256 - 191) / 2;
         let gameMap = GameMap.new();
@@ -50,7 +49,7 @@ class Main {
         do Treasure.init(mapX, mapY);
         do Enemy.init(mapX, mapY);
 
-        // --- Title Screen ---
+        // Title screen
         do Output.moveCursor(10, 20);
         do Output.printString("Press the up arrow to start");
         
@@ -68,7 +67,7 @@ class Main {
 
         while (~(Keyboard.keyPressed() = 0)) {}
 
-        // --- Draw Initial Scene ---
+        // Draw initial scene
         do Screen.clearScreen();
         do Main.redrawMap(gameMap, treasureMap, monsterMap, playerCellX, playerCellY, mapX, mapY);
         do Player.draw(mapX + 85, mapY + 83);
@@ -77,7 +76,7 @@ class Main {
         do Main.checkForDoors(gameMap, playerCellX, playerCellY);
         do Main.drawPrompt();
         
-        // --- Main Game Loop ---
+        // Main game loop
         while (gameRunning) {
             if (treasureMode) {
                 let key = Keyboard.keyPressed();
@@ -91,7 +90,6 @@ class Main {
             }
             else {
                 if (inCombat) {
-                    // --- COMBAT MODE ---
                     let key = 0;
                     while(key = 0) { let key = Keyboard.keyPressed(); }
 
@@ -134,7 +132,7 @@ class Main {
                     }
                 }
                 else {
-                    // --- NORMAL GAMEPLAY ---
+                    // Normal gameplay 
                     let key = 0;
                     if (postTreasureKey > 0) {
                         let key = postTreasureKey;
@@ -215,7 +213,7 @@ class Main {
             while (~(Keyboard.keyPressed() = 0)) {}
         }
 
-        // --- Cleanup ---
+        // Cleanup
         do gameMap.dispose();
         do treasureMap.dispose();
         do monsterMap.dispose();
