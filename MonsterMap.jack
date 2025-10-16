@@ -1,6 +1,6 @@
 // Manages the locations of all monsters on the map
 class MonsterMap {
-    field Array monsters; // A 9x10 grid
+    field Array monsters;
 
     constructor MonsterMap new() {
         let monsters = Array.new(90);
@@ -8,37 +8,43 @@ class MonsterMap {
         return this;
     }
 
-    // Initializes the map with all possible monster locations
-    method void init() {
-        // Place a monster in every cell where one could potentially appear
-        do setMonster(3, 1, true);
-        do setMonster(6, 2, true);
-        do setMonster(2, 2, true);
-        do setMonster(0, 3, true);
-        do setMonster(4, 3, true);
-        do setMonster(8, 5, true);
-        do setMonster(2, 5, true);
-        do setMonster(6, 6, true);
-        do setMonster(7, 6, true);
-        do setMonster(0, 6, true);
-        do setMonster(5, 8, true);
-        do setMonster(1, 0, true);
-        do setMonster(0, 1, true);
-        do setMonster(3, 3, true);
-        do setMonster(5, 4, true);
-        do setMonster(7, 3, true);
-        do setMonster(2, 4, true);
-        do setMonster(3, 7, true);
-        do setMonster(4, 7, true);
-        do setMonster(7, 7, true);
-        do setMonster(8, 8, true);
+    method void init() { return; }
+
+    // Looks up the correct monster to spawn based on the door and player position
+    method void summonMonsterForDoor(int dX, int dY, boolean isHorizontal, int pX, int pY) {
+
+        // Vertical Doors
+        if (~isHorizontal) {
+            if ((dX = 3) & (dY = 0)) { if (pX = 2) { do setMonster(1, 0, true); } else { do setMonster(3, 1, true); } return; }
+            if ((dX = 7) & (dY = 1)) { if (pX = 6) { do setMonster(6, 2, true); } else { do setMonster(8, 1, true); } return; }
+            if ((dX = 1) & (dY = 2)) { if (pX = 0) { do setMonster(0, 1, true); } else { do setMonster(2, 2, true); } return; }
+            if ((dX = 2) & (dY = 3)) { if (pX = 1) { do setMonster(0, 3, true); } else { do setMonster(3, 3, true); } return; }
+            if ((dX = 6) & (dY = 3)) { if (pX = 5) { do setMonster(5, 4, true); } else { do setMonster(6, 2, true); } return; }
+            if ((dX = 4) & (dY = 4)) { if (pX = 3) { do setMonster(2, 4, true); } else { do setMonster(4, 3, true); } return; }
+            if ((dX = 1) & (dY = 7)) { if (pX = 0) { do setMonster(0, 6, true); } else { do setMonster(2, 7, true); } return; }
+            if ((dX = 7) & (dY = 8)) { if (pX = 6) { do setMonster(5, 8, true); } else { do setMonster(8, 8, true); } return; }
+            if ((dX = 2) & (dY = 0)) { if (pX = 1) { do setMonster(1, 0, true); } else { do setMonster(2, 1, true); } return; }
+            if ((dX = 0) & (dY = 2)) { if (pX = 0) { do setMonster(1, 2, true); } else { do setMonster(0, 1, true); } return; } // Note: pX=0 side is ambiguous
+            if ((dX = 5) & (dY = 3)) { if (pX = 4) { do setMonster(4, 3, true); } else { do setMonster(5, 4, true); } return; }
+            if ((dX = 8) & (dY = 3)) { if (pX = 7) { do setMonster(7, 3, true); } else { do setMonster(8, 2, true); } return; }
+        }
+
+        // Horizontal Doors
+        if (isHorizontal) {
+            if ((dX = 8) & (dY = 4)) { if (pY = 4) { do setMonster(8, 5, true); } else { do setMonster(7, 3, true); } return; }
+            if ((dX = 3) & (dY = 6)) { if (pY = 5) { do setMonster(2, 5, true); } else { do setMonster(3, 7, true); } return; }
+            if ((dX = 5) & (dY = 7)) { if (pY = 6) { do setMonster(6, 6, true); } else { do setMonster(4, 7, true); } return; }
+            if ((dX = 8) & (dY = 7)) { if (pY = 6) { do setMonster(7, 6, true); } else { do setMonster(7, 7, true); } return; }
+            if ((dX = 2) & (dY = 3)) { if (pY = 2) { do setMonster(2, 2, true); } else { do setMonster(3, 3, true); } return; }
+            if ((dX = 3) & (dY = 4)) { if (pY = 3) { do setMonster(3, 5, true); } else { do setMonster(2, 4, true); } return; }
+            if ((dX = 3) & (dY = 7)) { if (pY = 6) { do setMonster(3, 8, true); } else { do setMonster(4, 8, true); } return; }
+        }
 
         return;
     }
 
     method void setMonster(int x, int y, boolean value) {
         let monsters[(y * 9) + x] = value;
-
         return;
     }
 
@@ -48,7 +54,6 @@ class MonsterMap {
 
     method void dispose() {
         do Memory.deAlloc(monsters);
-
         return;
     }
 }

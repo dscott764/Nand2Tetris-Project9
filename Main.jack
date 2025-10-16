@@ -20,6 +20,7 @@ class Main {
         var int initialSeed;
         var Array chosen;
         var char postTreasureKey;   // Stores the key pressed to exit treasure mode
+        var int chance;
 
         // Initialization
         let mapX = (512 - 191) / 2;
@@ -97,17 +98,26 @@ class Main {
                 }
 
                 // Handle bashing before movement
-                // Key codes: 'b' is 98
-                if (key = 98) {
+                if (key = 98) { // 'b' key
                     if (isNearDoor) {
-                        // Change the door to an open door
-                        if (isHorizontalDoor) {
-                            do gameMap.setHorizontalWall(doorX, doorY, 3);  // 3 = OPEN_DOOR
+                        let chance = Random.randRange(0, 9); // Generate a number from 9 to 9 (10 outcomes)
+
+                        // A result of 8 or 9 is a success (20% chance).
+                        // A result of 0-7 is a failure (80% chance).
+                        if (chance > 7) {
+                            // SUCCESS: The door opens
+                            if (isHorizontalDoor) {
+                                do gameMap.setHorizontalWall(doorX, doorY, 3);
+                            } else {
+                                do gameMap.setVerticalWall(doorX, doorY, 3);
+                            }
+                        } else {
+                            // FAILURE: A monster appears
+                            do monsterMap.summonMonsterForDoor(doorX, doorY, isHorizontalDoor, playerCellX, playerCellY);
+                            do Main.drawMonsterMessage();
                         }
-                        else {
-                            do gameMap.setVerticalWall(doorX, doorY, 3);
-                        }
-                        let hasMoved = true;    // Force a redraw
+
+                        let hasMoved = true; // Force a redraw in both cases
                     }
                 }
 
@@ -379,6 +389,12 @@ class Main {
         do Output.moveCursor(5, 5);
         do Output.printInt(treasuresCollected);
         do Output.printString("/3 Treasure");
+        return;
+    }
+
+    function void drawMonsterMessage() {
+        do Output.moveCursor(22, 1); // Status bar line
+        do Output.printString("The noise draws a monster!");
         return;
     }
 }
