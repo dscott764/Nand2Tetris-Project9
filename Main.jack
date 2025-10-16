@@ -1,9 +1,11 @@
 class Main {
-    // Static variables
+    // Static variables for game state
+    static boolean inCombat;
+    static int combatMonsterX, combatMonsterY;
     static boolean isNearDoor;
     static int doorX, doorY;
-    static boolean isHorizontalDoor;    // false if vertical
-    static boolean treasureMode;    // true when the treasure message is shown
+    static boolean isHorizontalDoor;
+    static boolean treasureMode;
     static int treasuresCollected;
     static int playerHP;
     static int playerMaxHP;
@@ -18,209 +20,202 @@ class Main {
         var char key;
         var int mapX, mapY;
         var int wallType;
-        var int treasureX, treasureY;
         var int initialSeed;
         var Array chosen;
-        var char postTreasureKey;   // Stores the key pressed to exit treasure mode
+        var char postTreasureKey;
         var int chance;
+        var int damage;
+        var int escapeChance;
+        var Array monsterCoords;
+        var int monsterX, monsterY, monsterState;
 
-        // Initialization
+        // --- Initialization ---
         let mapX = (512 - 191) / 2;
         let mapY = (256 - 191) / 2;
         let gameMap = GameMap.new();
-        let monsterMap = MonsterMap.new();
+        let treasuresCollected = 0;
+        let playerHP = 10;
+        let playerMaxHP = 10;
+        let inCombat = false;
+        let isNearDoor = false;
+        let treasureMode = false;
+        let postTreasureKey = 0;
         let playerCellX = 4;
         let playerCellY = 8;
         let gameRunning = true;
         let hasMoved = false;
-        let isNearDoor = false;
-        let treasureMode = false;
-        let treasuresCollected = 0;
-        let playerHP = 10;
-        let playerMaxHP = 10;
-        let postTreasureKey = 0;
+
+        do Dungeon.setWallOffset(5);
+        do Dungeon.setWallLength(60);
         do Treasure.init(mapX, mapY);
         do Enemy.init(mapX, mapY);
 
-        // Set static properties once
-        do Dungeon.setWallOffset(5);
-        do Dungeon.setWallLength(60);
-
-        // Title Screen
-        do Output.moveCursor(10, 20); // Position text near the center
+        // --- Title Screen ---
+        do Output.moveCursor(10, 20);
         do Output.printString("Press the up arrow to start");
-
-        // Use the player's reaction time to seed the random number generator
-        // while waiting for the 'up arrow' to start the game
+        
         let initialSeed = 0;
         let key = 0;
-        while (~(key = 131)) { // Loop until the up arrow (131) is pressed
-            let initialSeed = initialSeed + 1; // Increment the seed
-            let key = Keyboard.keyPressed(); // Check the keyboard
-        }
-
-        // Initialize the random number generator with the final seed value
-        do Random.init(initialSeed);
- 
-        let treasureMap = TreasureMap.new();
-        let chosen = treasureMap.getChosenSlots();
-
-        // Wait for the up arrow to be released
-        while (~(key = 0)) {
+        while (~(key = 131)) {
+            let initialSeed = initialSeed + 1;
             let key = Keyboard.keyPressed();
         }
+        
+        do Random.init(initialSeed);
+        let treasureMap = TreasureMap.new();
+        let monsterMap = MonsterMap.new();
+        let chosen = treasureMap.getChosenSlots();
 
-        // Draw Initial Scene
-        do Screen.clearScreen(); // Clear the starting message
+        while (~(Keyboard.keyPressed() = 0)) {}
+
+        // --- Draw Initial Scene ---
+        do Screen.clearScreen();
         do Main.redrawMap(gameMap, treasureMap, monsterMap, playerCellX, playerCellY, mapX, mapY);
-        do Player.draw(mapX + 85, mapY + 83);       
+        do Player.draw(mapX + 85, mapY + 83);
         do Main.drawScore();
         do Main.drawHitPoints();
-
-        // Main Game Loop
+        do Main.checkForDoors(gameMap, playerCellX, playerCellY);
+        do Main.drawPrompt();
+        
+        // --- Main Game Loop ---
         while (gameRunning) {
             if (treasureMode) {
-                // Paused. Waiting for key after getting treasure.
                 let key = Keyboard.keyPressed();
                 if (~(key = 0)) {
-                    let postTreasureKey = key;  // Store the key for the next loop
-                    let treasureMode = false;   // Exit treasure mode
-                    do Main.drawTreasureMessage(false); // Erase the message
-                    let hasMoved = true;    // Force a redraw
-                    while (~(Keyboard.keyPressed() = 0)) {} // Wait for key release
+                    let postTreasureKey = key;
+                    let treasureMode = false;
+                    do Main.drawTreasureMessage(false);
+                    let hasMoved = true;
+                    while (~(Keyboard.keyPressed() = 0)) {}
                 }
             }
             else {
-                let key = 0;
-                if (postTreasureKey > 0) {
-                    let key = postTreasureKey;
-                    let postTreasureKey = 0;
+                if (inCombat) {
+                    // --- COMBAT MODE ---
+                    let key = 0;
+                    while(key = 0) { let key = Keyboard.keyPressed(); }
+
+                    if (key = 102) { // 'f' for fight
+                        let damage = Random.randRange(1, 3);
+                        let playerHP = playerHP - damage;
+                        do Main.drawHitPoints();
+                        do monsterMap.setMonster(combatMonsterX, combatMonsterY, 2); // DEFEATED
+                        let inCombat = false;
+                        let hasMoved = true;
+
+                        if (playerHP < 1) {
+                            do Main.drawDeathMessage();
+                            while (~(Keyboard.keyPressed() = 0)) {}
+                            let key = 0;
+                            while(key = 0) { let key = Keyboard.keyPressed(); }
+                            let gameRunning = false;
+                        }
+                    }
+
+                    if (key = 114) { // 'r' for run
+                        let escapeChance = Random.randRange(0, 1);
+                        if (escapeChance = 0) {
+                            let damage = Random.randRange(1, 3);
+                            let playerHP = playerHP - damage;
+                            do Main.drawHitPoints();
+                            if (playerHP < 1) {
+                                do Main.drawDeathMessage();
+                                while (~(Keyboard.keyPressed() = 0)) {}
+                                let key = 0;
+                                while(key = 0) { let key = Keyboard.keyPressed(); }
+                                let gameRunning = false;
+                            }
+                        }
+                        if (gameRunning) {
+                            do monsterMap.setMonster(combatMonsterX, combatMonsterY, 0); // NONE
+                            let inCombat = false;
+                            let hasMoved = true;
+                        }
+                    }
                 }
                 else {
-                    while (key = 0) {
-                        let key = Keyboard.keyPressed();
-                    }
-                }
-
-                // Handle bashing before movement
-                if (key = 98) { // 'b' key
-                    if (isNearDoor) {
-                        let chance = Random.randRange(0, 9); // Generate a number from 9 to 9 (10 outcomes)
-
-                        // A result of 8 or 9 is a success (20% chance).
-                        // A result of 0-7 is a failure (80% chance).
-                        if (chance > 7) {
-                            // SUCCESS: The door opens
-                            if (isHorizontalDoor) {
-                                do gameMap.setHorizontalWall(doorX, doorY, 3);
-                            } else {
-                                do gameMap.setVerticalWall(doorX, doorY, 3);
-                            }
-                        } else {
-                            // FAILURE: A monster appears
-                            do monsterMap.summonMonsterForDoor(doorX, doorY, isHorizontalDoor, playerCellX, playerCellY);
-                            do Main.drawMonsterMessage();
+                    // --- NORMAL GAMEPLAY ---
+                    let key = 0;
+                    if (postTreasureKey > 0) {
+                        let key = postTreasureKey;
+                        let postTreasureKey = 0;
+                    } else {
+                        while (key = 0) {
+                            let key = Keyboard.keyPressed();
                         }
-
-                        let hasMoved = true; // Force a redraw in both cases
                     }
-                }
 
-                // Player movement
-                if (key = 130) { // Left
-                    let wallType = gameMap.getVerticalWall(playerCellX, playerCellY);
-                    if ((wallType = 0) | (wallType = 3)) { // 0=NONE, 3=OPEN_DOOR
-                        let playerCellX = playerCellX - 1;
-                        let hasMoved = true;
-                    }
-                }
+                    if (key = 98) { // 'b' key
+                        if (isNearDoor) {
+                            let monsterCoords = monsterMap.getMonsterCoordsForDoor(doorX, doorY, isHorizontalDoor, playerCellX, playerCellY);
+                            let monsterX = monsterCoords[0];
+                            let monsterY = monsterCoords[1];
+                            do monsterCoords.dispose();
+                            let monsterState = monsterMap.getMonsterState(monsterX, monsterY);
 
-                if (key = 132) { // Right
-                    let wallType = gameMap.getVerticalWall(playerCellX + 1, playerCellY);
-                    if ((wallType = 0) | (wallType = 3)) {
-                        let playerCellX = playerCellX + 1;
-                        let hasMoved = true;
+                            if (monsterState = 2) { // DEFEATED
+                                if (isHorizontalDoor) { do gameMap.setHorizontalWall(doorX, doorY, 3); } else { do gameMap.setVerticalWall(doorX, doorY, 3); }
+                            } else {
+                                let chance = Random.randRange(0, 9);
+                                if (chance > 7) { // SUCCESS
+                                    if (isHorizontalDoor) { do gameMap.setHorizontalWall(doorX, doorY, 3); } else { do gameMap.setVerticalWall(doorX, doorY, 3); }
+                                } else { // FAILURE
+                                    if (monsterState = 0) { // NONE
+                                        do monsterMap.setMonster(monsterX, monsterY, 1); // ACTIVE
+                                        let inCombat = true;
+                                        let combatMonsterX = monsterX;
+                                        let combatMonsterY = monsterY;
+                                    }
+                                }
+                            }
+                            let hasMoved = true;
+                        }
                     }
-                }
-
-                if (key = 131) { // Up
-                    let wallType = gameMap.getHorizontalWall(playerCellX, playerCellY);
-                    if ((wallType = 0) | (wallType = 3)) {
-                        let playerCellY = playerCellY - 1;
-                        let hasMoved = true;
-                    }
-                }
-
-                if (key = 133) { // Down
-                    let wallType = gameMap.getHorizontalWall(playerCellX, playerCellY + 1);
-                    if ((wallType = 0) | (wallType = 3)) {
-                        let playerCellY = playerCellY + 1;
-                        let hasMoved = true;
-                    }
+                    if (key = 130) { let wallType = gameMap.getVerticalWall(playerCellX, playerCellY); if ((wallType = 0) | (wallType = 3)) { let playerCellX = playerCellX - 1; let hasMoved = true; } }
+                    if (key = 132) { let wallType = gameMap.getVerticalWall(playerCellX + 1, playerCellY); if ((wallType = 0) | (wallType = 3)) { let playerCellX = playerCellX + 1; let hasMoved = true; } }
+                    if (key = 131) { let wallType = gameMap.getHorizontalWall(playerCellX, playerCellY); if ((wallType = 0) | (wallType = 3)) { let playerCellY = playerCellY - 1; let hasMoved = true; } }
+                    if (key = 133) { let wallType = gameMap.getHorizontalWall(playerCellX, playerCellY + 1); if ((wallType = 0) | (wallType = 3)) { let playerCellY = playerCellY + 1; let hasMoved = true; } }
                 }
             }
 
             if (hasMoved) {
                 do Main.redrawMap(gameMap, treasureMap, monsterMap, playerCellX, playerCellY, mapX, mapY);
-                do Player.draw(mapX + 85, mapY + 83); 
-
+                do Player.draw(mapX + 85, mapY + 83);
+                
                 if (treasureMap.hasTreasure(playerCellX, playerCellY)) {
-                    do treasureMap.setTreasure(playerCellX, playerCellY, false);    // Collect it
+                    do treasureMap.setTreasure(playerCellX, playerCellY, false);
                     let treasuresCollected = treasuresCollected + 1;
                     do Main.drawScore();
-                    do Main.drawTreasureMessage(true);  // Show message
-                    let treasureMode = true;    // Enter treasure mode
+                    do Main.drawTreasureMessage(true);
+                    let treasureMode = true;
                 }
 
-                // After moving, check for doors again and update the prompt
                 do Main.checkForDoors(gameMap, playerCellX, playerCellY);
-                do Main.drawPrompt();
+                if (inCombat) { do Main.drawCombatMessage(true); } else { do Main.drawPrompt(); }
                 let hasMoved = false;
             }
 
-            // Check for exit condition after drawing
             if ((playerCellX = 4) & (playerCellY = 9)) {
-                // Display final message
-
-                // First, clear the status bar (line 22) of any existing prompts
                 do Output.moveCursor(22, 1);
-                do Output.printString("                                                  ");    // 50 spaces
-
-                // Position the cursor to print the final message
+                do Output.printString("                                                  ");
                 do Output.moveCursor(22, 1);
-
-                // Check the score and print the corresponding message
                 if (treasuresCollected = 3) {
                     do Output.printString("Congratulations! You won. You found all the treasures.");
-                }
-                else {
+                } else {
                     do Output.printString("You left the dungeon with ");
                     do Output.printInt(treasuresCollected);
                     do Output.printString("/3 treasures. Better luck next time.");
                 }
-
-                // First, wait for the movement key to be released
-                while (~(Keyboard.keyPressed() = 0)) {
-                    // This loop does nothing but wait
-                }
-
-                // Now wait for one final keypress from the user before the game ends so that the user can see the exit message
+                while (~(Keyboard.keyPressed() = 0)) {}
                 let key = 0;
-                while (key = 0) {
-                    let key = Keyboard.keyPressed();
-                }
-
-                // End the game
+                while(key = 0) { let key = Keyboard.keyPressed(); }
                 let gameRunning = false;
             }
 
-            // Wait for the key to be released
-            while (~(key = 0)) {
-                let key = Keyboard.keyPressed();
-            }
+            while (~(Keyboard.keyPressed() = 0)) {}
         }
-        
-        // Cleanup
+
+        // --- Cleanup ---
         do gameMap.dispose();
         do treasureMap.dispose();
         do monsterMap.dispose();
@@ -228,58 +223,22 @@ class Main {
         do Enemy.dispose();
         do chosen.dispose();
         do Screen.clearScreen();
+
         return;
     }
 
-    // Checks the four walls around the player for a door
     function void checkForDoors(GameMap map, int pCellX, int pCellY) {
-        // North wall
-        if (map.getHorizontalWall(pCellX, pCellY) = 2) {
-            let isNearDoor = true;
-            let doorX = pCellX;
-            let doorY = pCellY;
-            let isHorizontalDoor = true;
-            return;
-        }
-
-        // South wall
-        if (map.getHorizontalWall(pCellX, pCellY + 1) = 2) {
-            let isNearDoor = true;
-            let doorX = pCellX;
-            let doorY = pCellY + 1;
-            let isHorizontalDoor = true;
-            return;
-        }
-
-        // West wall
-        if (map.getVerticalWall(pCellX, pCellY) = 2) {
-            let isNearDoor = true;
-            let doorX = pCellX;
-            let doorY = pCellY;
-            let isHorizontalDoor = false;
-            return;
-        }
-
-        // East wall
-        if (map.getVerticalWall(pCellX + 1, pCellY) = 2) {
-            let isNearDoor = true;
-            let doorX = pCellX + 1;
-            let doorY = pCellY;
-            let isHorizontalDoor = false;
-            return;
-        }
-
-        // If no door was found, reset the state
+        if (map.getHorizontalWall(pCellX, pCellY) = 2) { let isNearDoor=true; let doorX=pCellX; let doorY=pCellY; let isHorizontalDoor=true; return; }
+        if (map.getHorizontalWall(pCellX, pCellY + 1) = 2) { let isNearDoor=true; let doorX=pCellX; let doorY=pCellY+1; let isHorizontalDoor=true; return; }
+        if (map.getVerticalWall(pCellX, pCellY) = 2) { let isNearDoor=true; let doorX=pCellX; let doorY=pCellY; let isHorizontalDoor=false; return; }
+        if (map.getVerticalWall(pCellX + 1, pCellY) = 2) { let isNearDoor=true; let doorX=pCellX+1; let doorY=pCellY; let isHorizontalDoor=false; return; }
         let isNearDoor = false;
         return;
     }
 
-    // Draws or erases the bash prompt based on the isNearDoor state.
     function void drawPrompt() {
-        // Erase the previous prompt by printing spaces
         do Output.moveCursor(22, 1);
-        do Output.printString("                            ");  // 28 spaces
-
+        do Output.printString("                                        "); // 40 spaces
         if (isNearDoor) {
             do Output.moveCursor(22, 1);
             do Output.printString("Push 'b' to bash door.");
@@ -288,92 +247,53 @@ class Main {
     }
 
     function void drawTreasureMessage(boolean show) {
-        do Output.moveCursor(21, 1);    // Draw on the line above the bash prompt
+        do Output.moveCursor(21, 1);
         if (show) {
             do Output.printString("You got treasure!");
-        }
-        else {
-            // Erase the message with spaces
+        } else {
             do Output.printString("                   ");
         }
-
         return;
     }
 
-    // Clears the viewport and redraws the map walls based on player position.
     function void redrawMap(GameMap map, TreasureMap tMap, MonsterMap mMap, int pCellX, int pCellY, int mapX, int mapY) {
         var int mapOffsetX, mapOffsetY;
         var int i, j, cellX, cellY, slotIndex;
-        var int treasurePixelX, treasurePixelY, treasureShiftX;
         var int viewportX, viewportY;
         var int cellPixelX, cellPixelY, textRow, textCol;
-        
+
         let mapOffsetX = pCellX - 1;
         let mapOffsetY = pCellY - 1;
 
-        // Draw walls
         do Screen.setColor(false);
         do Screen.drawRectangle(mapX, mapY, mapX + 191, mapY + 191);
         do Screen.setColor(true);
         do Dungeon.drawVerticalWalls(mapX, mapY, map, mapOffsetX, mapOffsetY);
         do Dungeon.drawHorizontalWalls(mapX, mapY, map, mapOffsetX, mapOffsetY);
 
-        // Draw exit text
-        // Check if the exit cell (4, 9) is visible in the current 3x3 viewport
-        if (((pCellX - 1) < 5) & ((pCellX + 1) > 3) & ((pCellY - 1) < 10) & ((pCellY + 1) > 8)) {
-            // Calculate the cell's position relative to the viewport (0, 1, or 2)
+        if (((pCellX-1)<5)&((pCellX+1)>3)&((pCellY-1)<10)&((pCellY+1)>8)) {
             let viewportX = 4 - mapOffsetX;
             let viewportY = 9 - mapOffsetY;
-
-            // Convert the viewport cell position to screen pixel coordinates
-            let cellPixelX = mapX + (viewportX * 60);    // 60 is wallLength
+            let cellPixelX = mapX + (viewportX * 60);
             let cellPixelY = mapY + (viewportY * 60);
-
-            // Convert pixel coordinates to text grid coordinates (approximate centering)
-            // Font is roughly 8 px wide and 11 px tall
-            let textCol = (cellPixelX + 20) / 8;    // Center "EXIT"
-            let textRow = (cellPixelY + 25) / 11;   // Center vertically
-
+            let textCol = (cellPixelX + 20) / 8;
+            let textRow = (cellPixelY + 25) / 11;
             do Output.moveCursor(textRow, textCol);
             do Output.printString("EXIT");
         }
 
-        // Draw Treasures
-        let j = 0; // j for viewport row
-        while (j < 3) {
-            let i = 0; // i for viewport column
-            while (i < 3) {
-                let cellX = i + mapOffsetX;
-                let cellY = j + mapOffsetY;
-                
-                // First, check if the calculated coordinates are on the 9x10 map
-                if (~(cellX < 0) & ~(cellX > 8) & ~(cellY < 0) & ~(cellY > 9)) {
-                    // If they are, then check if a treasure exists there
-                    if (tMap.hasTreasure(cellX, cellY)) {
-                        // Calculate which of the 9 viewport slots this is (0-8)
-                        let slotIndex = (j * 3) + i;
-                        // Call the new draw function with the slot index
-                        do Treasure.draw(slotIndex);
-                    }
-                }
-
-                let i = i + 1;
-            }
-
-            let j = j + 1;
-        }
-
-        // Draw monsters
         let j = 0;
         while (j < 3) {
             let i = 0;
             while (i < 3) {
                 let cellX = i + mapOffsetX;
                 let cellY = j + mapOffsetY;
-                
-                // Boundary check
                 if (~(cellX < 0) & ~(cellX > 8) & ~(cellY < 0) & ~(cellY > 9)) {
-                    if (mMap.hasMonster(cellX, cellY)) {
+                    if (tMap.hasTreasure(cellX, cellY)) {
+                        let slotIndex = (j * 3) + i;
+                        do Treasure.draw(slotIndex);
+                    }
+                    if (mMap.getMonsterState(cellX, cellY) = 1) { // ACTIVE
                         let slotIndex = (j * 3) + i;
                         do Enemy.draw(slotIndex);
                     }
@@ -382,37 +302,44 @@ class Main {
             }
             let j = j + 1;
         }
-
         return;
     }
-
-    // Draws the current treasure score to the screen
+    
     function void drawScore() {
-        // Position the score on the left side of the screen
         do Output.moveCursor(5, 5);
-        do Output.printString("      ");    // Erase previous score
+        do Output.printString("      ");
         do Output.moveCursor(5, 5);
         do Output.printInt(treasuresCollected);
         do Output.printString("/3 Treasure");
         return;
     }
 
-    function void drawMonsterMessage() {
-        do Output.moveCursor(22, 1); // Status bar line
-        do Output.printString("The noise draws a monster!");
-        return;
-    }
-
-    // Draws the player's current hit points to the screen
     function void drawHitPoints() {
-        // Position the text to the right of the map
         do Output.moveCursor(5, 48);
-        do Output.printString("                "); // Erase previous text
+        do Output.printString("                ");
         do Output.moveCursor(5, 48);
         do Output.printInt(playerHP);
         do Output.printString("/");
         do Output.printInt(playerMaxHP);
         do Output.printString(" Hit Points");
+        return;
+    }
+    
+    function void drawCombatMessage(boolean show) {
+        do Output.moveCursor(22, 1);
+        do Output.printString("                                        ");
+        if (show) {
+            do Output.moveCursor(22, 1);
+            do Output.printString("Push 'f' to fight or 'r' to run.");
+        }
+        return;
+    }
+    
+    function void drawDeathMessage() {
+        do Output.moveCursor(22, 1);
+        do Output.printString("                                        ");
+        do Output.moveCursor(22, 1);
+        do Output.printString("You have died. Game Over.");
         return;
     }
 }
