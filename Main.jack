@@ -5,6 +5,8 @@ class Main {
     static boolean isHorizontalDoor;    // false if vertical
     static boolean treasureMode;    // true when the treasure message is shown
     static int treasuresCollected;
+    static int playerHP;
+    static int playerMaxHP;
 
     function void main() {
         var GameMap gameMap;
@@ -34,6 +36,8 @@ class Main {
         let isNearDoor = false;
         let treasureMode = false;
         let treasuresCollected = 0;
+        let playerHP = 10;
+        let playerMaxHP = 10;
         let postTreasureKey = 0;
         do Treasure.init(mapX, mapY);
         do Enemy.init(mapX, mapY);
@@ -71,6 +75,7 @@ class Main {
         do Main.redrawMap(gameMap, treasureMap, monsterMap, playerCellX, playerCellY, mapX, mapY);
         do Player.draw(mapX + 85, mapY + 83);       
         do Main.drawScore();
+        do Main.drawHitPoints();
 
         // Main Game Loop
         while (gameRunning) {
@@ -395,6 +400,19 @@ class Main {
     function void drawMonsterMessage() {
         do Output.moveCursor(22, 1); // Status bar line
         do Output.printString("The noise draws a monster!");
+        return;
+    }
+
+    // Draws the player's current hit points to the screen
+    function void drawHitPoints() {
+        // Position the text to the right of the map
+        do Output.moveCursor(5, 48);
+        do Output.printString("                "); // Erase previous text
+        do Output.moveCursor(5, 48);
+        do Output.printInt(playerHP);
+        do Output.printString("/");
+        do Output.printInt(playerMaxHP);
+        do Output.printString(" Hit Points");
         return;
     }
 }
